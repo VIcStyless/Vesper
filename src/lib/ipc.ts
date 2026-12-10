@@ -184,6 +184,13 @@ export const api = {
   communityIndex: () => call<string | null>("community_index"),
   communityFetch: (url: string) => call<string>("community_fetch", { url }),
 
+  launcherUpdateCheck: () => call<T.LauncherUpdate>("launcher_update_check"),
+  launcherUpdateCached: () => call<T.LauncherUpdate | null>("launcher_update_cached"),
+  importersDetect: () => call<T.ExternalInstance[]>("importers_detect"),
+  importersDetectFolder: (path: string) => call<T.ExternalInstance[]>("importers_detect_folder", { path }),
+  importersImport: (instance: T.ExternalInstance, includeWorlds: boolean) => call<T.Instance>("importers_import", { instance, includeWorlds }),
+  shortcutCreate: (id: string) => call<string[]>("shortcut_create", { id }),
+  instanceSetIconImage: (id: string, path: string) => call<T.Instance>("instance_set_icon_image", { id, path }),
   extensions: () => call<T.ExtInstalled[]>("extensions_list"),
   extensionPermissions: () => call<[string, string][]>("extension_permissions"),
   extensionInstall: (path: string) => call<T.ExtManifest>("extension_install", { path }),

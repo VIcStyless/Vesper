@@ -26,6 +26,7 @@ interface AppState {
   previewTheme: Theme | null;
   prefs: UiPrefs;
   extensions: T.ExtInstalled[];
+  launcherUpdate: T.LauncherUpdate | null;
   paletteOpen: boolean;
   notificationsOpen: boolean;
   createOpen: boolean;
@@ -64,6 +65,7 @@ export const useApp = create<AppState>((set, get) => ({
   previewTheme: null,
   prefs: DEFAULT_PREFS,
   extensions: [],
+  launcherUpdate: null,
   paletteOpen: false,
   notificationsOpen: false,
   createOpen: false,
@@ -92,11 +94,10 @@ export const useApp = create<AppState>((set, get) => ({
       api.runningGames().then((r) => set({ running: Object.fromEntries(r.map((g) => [g.instanceId, { state: "running", startedAt: g.startedAt, pid: g.pid }])) })),
     ]);
     set({ ready: true });
-    // Command-line navigation / quick-launch (desktop shortcuts).
-    const args = await api.startupArgs().catch(() => null);
-    if (args?.launch && get().instances.some((i) => i.id === args.launch)) void get().launch(args.launch);
-    if (args?.instance) useNav.getState().go({ name: "instance", id: args.instance, tab: args.page ?? undefined });
-    else if (args?.page) useNav.getState().go({ name: args.page } as Route);
+    // Command-line navigation / quick-launch (desktop shortcuts); later launches arrive as deep links.
+    handleArgs(await api.startupArgs().catch(() => null));
+    await listen<StartArgs>("vesper://deeplink", ({ payload }) => handleArgs(payload));
+    void api.launcherUpdateCached().then((u) => set({ launcherUpdate: u })).catch(() => undefined);
   },
 
   refreshInstances: async () => set({ instances: await api.instances() }),
@@ -169,6 +170,17 @@ export const useApp = create<AppState>((set, get) => ({
   },
 }));
 
+type StartArgs = { page: string | null; instance: string | null; launch: string | null };
+function handleArgs(args: StartArgs | null) {
+  if (!args) return;
+  const s = useApp.getState();
+  if (args.launch && s.instances.some((i) => i.id === args.launch) && !s.running[args.launch]) void s.launch(args.launch);
+  if (args.instance) useNav.getState().go({ name: "instance", id: args.instance, tab: args.page ?? undefined });
+  else if (args.launch) useNav.getState().go({ name: "instance", id: args.launch, tab: "logs" });
+  else if (args.page === "about") useNav.getState().go({ name: "settings", section: "about" });
+  else if (args.page) useNav.getState().go({ name: args.page } as Route);
+}
+
 function handleEvent(ev: T.VesperEvent) {
   const s = useApp.getState();
   switch (ev.type) {
@@ -202,6 +214,7 @@ function handleEvent(ev: T.VesperEvent) {
     }
     case "notification": {
       const { type: _type, ...n } = ev;
+      if (n.link === "about") void api.launcherUpdateCached().then((u) => useApp.setState({ launcherUpdate: u }));
       useApp.setState({ notifications: [n, ...s.notifications].slice(0, 200) });
       s.toast({ level: n.level, title: n.title, body: n.body });
       break;

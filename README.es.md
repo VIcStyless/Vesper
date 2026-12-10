@@ -1,0 +1,55 @@
+<p align="center">
+  <a href="https://vicstyless.github.io/Vesper/"><img src="docs/assets/banner.png" alt="Vesper — el launcher de Minecraft, reinventado" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://vicstyless.github.io/Vesper/"><img src="https://img.shields.io/badge/Descargar-Vesper-7c5cff?style=for-the-badge" alt="Descargar Vesper"></a>
+  <a href="https://github.com/VIcStyless/Vesper/releases/latest"><img src="https://img.shields.io/github/v/release/VIcStyless/Vesper?style=for-the-badge&color=3d8bff&label=versi%C3%B3n" alt="Última versión"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0-ffd27a?style=for-the-badge" alt="Licencia GPL-3.0"></a>
+</p>
+
+<p align="center"><b>Windows · macOS · Linux</b> &nbsp;·&nbsp; <a href="README.md">Read in English</a></p>
+
+<p align="center">
+  Vesper es un <b>launcher libre y de código abierto para Minecraft: Java Edition</b> que se siente como una app premium.<br>
+  Instala cualquier versión con Fabric, Quilt, Forge o NeoForge, descubre mods y modpacks, entiende los fallos en lenguaje claro,<br>
+  haz copias y vuelve atrás cuando quieras, y personaliza cada píxel del launcher.
+</p>
+
+<p align="center"><img src="docs/screenshots/spanish.png" alt="Vesper en español" width="88%"></p>
+
+## ✨ Lo mejor
+
+- 🚀 **Juega a cualquier versión**, desde las alfas antiguas hasta la **26.x**, con **Fabric, Quilt, Forge y NeoForge**. Vesper descarga y verifica todo y elige el **Java** correcto automáticamente.
+- 🧩 **Mods sin líos**: busca en **Modrinth** y **CurseForge**, revisa qué se instalará (dependencias incluidas), actualiza con un clic y **vuelve atrás** si algo falla. El **analizador de conflictos** detecta duplicados, dependencias que faltan y combinaciones problemáticas.
+- 🩺 **Fallos explicados**: qué ocurrió, la causa probable, el mod sospechoso, la confianza del diagnóstico y cómo arreglarlo.
+- 🛟 **Snapshots**: guarda el estado completo de una instancia, compáralos, **recupera un mod o una configuración borrada** o restaura todo.
+- 🎨 **Hazlo tuyo**: 12 temas, editor de temas en directo, fondos animados o tus capturas como fondo, panel de widgets arrastrables, atajos y **paleta de comandos** (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+- ⚡ **Rápido y privado**: núcleo nativo en Rust, sin telemetría, tokens en el **llavero del sistema** e importación desde **Prism, MultiMC, el launcher oficial y CurseForge**.
+
+## ⬇️ Descarga
+
+Desde la **[página web](https://vicstyless.github.io/Vesper/)** o la **[página de versiones](https://github.com/VIcStyless/Vesper/releases/latest)**.
+
+| Plataforma | Archivo | Notas |
+|---|---|---|
+| **Windows 10/11** | `.msi` o `-setup.exe` | Aún sin firma de código: en SmartScreen pulsa **Más información → Ejecutar de todas formas**. |
+| **macOS** (Intel y Apple Silicon) | `.dmg` | Sin firmar: la primera vez, clic derecho en la app → **Abrir**. |
+| **Linux** | `.AppImage`, `.deb`, `.rpm` | AppImage: `chmod +x Vesper_*.AppImage` y ejecútalo. Probado en CachyOS/Arch. |
+
+> [!IMPORTANT]
+> **Versión preliminar.** Microsoft solo permite iniciar sesión en Minecraft a aplicaciones aprobadas, y la de Vesper está pendiente de aprobación. Mientras tanto puedes instalar versiones, mods y modpacks, gestionar mundos y servidores y usar todas las herramientas, pero **para jugar hace falta un ID de aplicación aprobado** (los desarrolladores pueden poner el suyo en *Ajustes → Cuentas*).
+
+## 💜 Créditos
+
+<a href="https://vicstyles-links.fly.dev"><img src="https://github.com/VIcStyless.png?size=200" width="96" alt="VicStyles" align="left" style="margin-right:16px;border-radius:50%"></a>
+
+**Vesper está creado y diseñado por [VicStyles](https://github.com/VIcStyless)**, estudiante y desarrollador de España apasionado por Linux, los PCs y crear cosas.
+
+[YouTube](https://youtube.com/@VicStyles) · [Instagram](https://instagram.com/vicstylesss) · [X](https://x.com/itsvicstyles) · [TikTok](https://www.tiktok.com/@vicstylesfnbr) · [Twitch](https://twitch.tv/vicstylesfn) · [GitHub](https://github.com/VIcStyless) · [Reddit](https://reddit.com/user/ItsVicStyles/) · [Steam](https://steamcommunity.com/profiles/76561199127074388/) · [Roblox](https://www.roblox.com/users/2397800511/profile) · 🔗 [todos mis enlaces](https://vicstyles-links.fly.dev)
+
+<br clear="left">
+
+## 📄 Licencia
+
+Software libre bajo la **[GNU GPL v3.0 o posterior](LICENSE)**. Minecraft es una marca de Mojang Studios; Vesper no está afiliado ni respaldado por Mojang ni Microsoft.

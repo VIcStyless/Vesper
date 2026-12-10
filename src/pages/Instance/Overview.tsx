@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
-import { FolderOpen, Wrench, Copy, PackageOpen, Trash2, ShieldCheck, Clock, HardDrive, Boxes, Gamepad2, RefreshCcw, FileArchive } from "lucide-react";
+import { FolderOpen, Wrench, Copy, PackageOpen, Trash2, ShieldCheck, Clock, HardDrive, Boxes, Gamepad2, RefreshCcw, FileArchive, MonitorUp } from "lucide-react";
 import { useApp } from "../../store/app";
 import { go } from "../../store/nav";
 import { useT } from "../../i18n";
@@ -52,6 +52,7 @@ export default function Overview({ inst, onTab }: { inst: Instance; onTab: (t: s
             <Button icon={<Copy size={15} />} onClick={() => setDup(true)}>{t("instance.duplicate")}</Button>
             <Button icon={<FileArchive size={15} />} onClick={() => setExporting(true)}>{t("instance.export")}</Button>
             <Button icon={<PackageOpen size={15} />} onClick={() => go({ name: "studio", instance: inst.id })}>{t("instance.openStudio")}</Button>
+            <Button icon={<MonitorUp size={15} />} loading={busy === "shortcut"} onClick={() => run("shortcut", () => api.shortcutCreate(inst.id), t("instance.shortcutCreated"))}>{t("instance.shortcut")}</Button>
             <Button variant="danger" icon={<Trash2 size={15} />} onClick={() => setConfirmDelete(true)}>{t("common.delete")}</Button>
           </div>
         </Card>

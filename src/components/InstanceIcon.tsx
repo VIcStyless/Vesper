@@ -1,5 +1,7 @@
+import { useState, type ComponentType } from "react";
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { Box, Gem, Swords, Pickaxe, TreePine, Flame, Rocket, Castle, Sparkles, Mountain, Wand2, Package, Crown, Ghost, Snowflake, Heart } from "lucide-react";
-import type { ComponentType } from "react";
+import { useApp } from "../store/app";
 
 export const INSTANCE_ICONS: Record<string, { icon: ComponentType<{ size?: number }>; color: string }> = {
   grass: { icon: Box, color: "#6ab04c" },
@@ -20,12 +22,35 @@ export const INSTANCE_ICONS: Record<string, { icon: ComponentType<{ size?: numbe
   heart: { icon: Heart, color: "#ff5d6c" },
 };
 
-export function InstanceIcon({ icon, size = "md" }: { icon: string; size?: "sm" | "md" | "lg" }) {
+/** Accent color for an instance (banner tint); images fall back to the theme's primary. */
+export function iconColor(icon: string): string {
+  return INSTANCE_ICONS[icon]?.color ?? "var(--primary)";
+}
+
+/** Resolve image icons: modpack logos (https) or a custom image stored in the instance folder. */
+export function iconImageUrl(icon: string, id: string | undefined, dataDir: string | undefined): string | null {
+  if (icon.startsWith("https://")) return icon;
+  if (icon.startsWith("file:") && id && dataDir) return convertFileSrc(`${dataDir}/instances/${id}/${icon.slice(5)}`);
+  return null;
+}
+
+export function InstanceIcon({ icon, id, size = "md" }: { icon: string; id?: string; size?: "sm" | "md" | "lg" }) {
+  const dataDir = useApp((s) => s.info?.dataDir);
+  const [broken, setBroken] = useState(false);
+  const px = size === "sm" ? 18 : size === "lg" ? 42 : 24;
+  const cls = `inst-icon ${size === "md" ? "" : size}`;
+  const img = broken ? null : iconImageUrl(icon, id, dataDir);
+  if (img) {
+    return (
+      <div className={`${cls} has-image`} aria-hidden>
+        <img src={img} alt="" onError={() => setBroken(true)} referrerPolicy="no-referrer" />
+      </div>
+    );
+  }
   const def = INSTANCE_ICONS[icon] ?? INSTANCE_ICONS.grass;
   const Icon = def.icon;
-  const px = size === "sm" ? 18 : size === "lg" ? 42 : 24;
   return (
-    <div className={`inst-icon ${size === "md" ? "" : size}`} style={{ color: def.color }} aria-hidden>
+    <div className={cls} style={{ color: def.color }} aria-hidden>
       <Icon size={px} />
     </div>
   );

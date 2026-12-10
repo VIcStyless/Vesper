@@ -21,7 +21,7 @@ export interface Settings {
   language: string; msaClientId: string; maxConcurrentDownloads: number; defaultMemoryMb: number; defaultJvmArgs: string;
   javaAutoDownload: boolean; showSnapshots: boolean; showHistorical: boolean; afterLaunch: "keep" | "minimize" | "close";
   backupBeforeUpdates: boolean; backupRetention: number; notifications: Record<string, boolean>; launchWithGamemode: boolean;
-  communityIndexUrl: string; defaultWidth: number; defaultHeight: number;
+  communityIndexUrl: string; defaultWidth: number; defaultHeight: number; checkLauncherUpdates: boolean;
 }
 export interface AppInfo {
   version: string; dataDir: string; os: string; arch: string; schemaVersion: number; secretBackend: string;
@@ -172,6 +172,8 @@ export interface StudioProject {
 export interface ReleaseDiff { added: string[]; removed: string[]; changed: string[] }
 export interface PackUpdateResult { added: number; removed: number; keptUserFiles: number; versionName: string }
 
+export interface LauncherUpdate { current: string; latest: string | null; newer: boolean; url: string; notes: string; publishedAt: string | null; assets: { name: string; url: string; size: number }[]; checkedAt: number }
+export interface ExternalInstance { launcher: string; name: string; minecraft: string; loader: Loader; loaderVersion: string | null; gameDir: string; profile: string | null; mods: number; worlds: number; notes: string[] }
 export interface ExtContribution { id: string; title: string; entry: string; height: number | null }
 export interface ExtManifest { id: string; name: string; version: string; apiVersion: number; author: string; description: string; permissions: string[]; widgets: ExtContribution[]; pages: ExtContribution[] }
 export interface ExtInstalled { manifest: ExtManifest; enabled: boolean; size: number }

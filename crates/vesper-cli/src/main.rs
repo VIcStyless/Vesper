@@ -47,6 +47,10 @@ USAGE:
   vesper diagnose <logfile>                 Analyze a crash log/report file
   vesper import <archive>                   Import .mrpack / CurseForge / Prism / Vesper zip
   vesper export-mrpack <instance> <out>     Export an instance as .mrpack
+  vesper detect-launchers [folder]          Find Prism/MultiMC/Minecraft Launcher/CurseForge instances
+  vesper import-launcher <folder> [n] [--worlds]  Import the n-th instance found in a folder
+  vesper shortcut <instance>                Create a desktop shortcut that launches the instance
+  vesper update-check                       Check GitHub for a newer Vesper release
 
 Data directory: $VESPER_HOME or the OS data dir (shared with the desktop app).";
 
@@ -215,6 +219,28 @@ async fn run(core: Arc<Core>, args: &[String]) -> vesper_core::error::Result<()>
             .await?;
             println!("exported: {r} referenced, {o} embedded");
         }
+        "detect-launchers" => {
+            let found = match args.get(1) {
+                Some(f) => vesper_core::importers::detect_folder(&core, std::path::Path::new(f)).await?,
+                None => vesper_core::importers::detect(&core).await,
+            };
+            for (n, e) in found.iter().enumerate() {
+                println!("[{n}] {:<11} {:<28} {} {} {}  ({} mods, {} worlds)  {}", e.launcher, e.name, e.minecraft, e.loader.as_str(), e.loader_version.clone().unwrap_or_default(), e.mods, e.worlds, e.game_dir);
+            }
+        }
+        "import-launcher" => {
+            let found = vesper_core::importers::detect_folder(&core, std::path::Path::new(arg(args, 1)?)).await?;
+            let n: usize = args.get(2).and_then(|x| x.parse().ok()).unwrap_or(0);
+            let e = found.get(n).ok_or_else(|| vesper_core::Error::invalid("no instance at that index"))?;
+            let i = vesper_core::importers::import(&core, e, flag("--worlds")).await?;
+            println!("imported {} as {}", e.name, i.id);
+        }
+        "shortcut" => {
+            for f in vesper_core::shortcuts::create(&core, arg(args, 1)?, include_bytes!("../../../src-tauri/icons/128x128.png"))? {
+                println!("{f}");
+            }
+        }
+        "update-check" => pj(&vesper_core::updates::check(&core).await?),
         other => return Err(vesper_core::Error::invalid(format!("unknown command {other} (see --help)"))),
     }
     Ok(())

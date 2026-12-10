@@ -6,7 +6,7 @@ Environment: CachyOS Linux (kernel 7.3), Intel i5-7300HQ, 16 GB RAM, Wayland ses
 
 | Suite | Command | Result |
 |---|---|---|
-| Core unit tests | `cargo test -p vesper-core` | **46 passed** |
+| Core unit tests | `cargo test -p vesper-core` | **52 passed** |
 | Frontend tests | `pnpm test` | **9 passed** |
 | Type checking | `pnpm typecheck` | clean |
 
@@ -32,6 +32,9 @@ What the unit tests cover: path-traversal rejection, safe names, zip round-trip 
 | Snapshot | Created with manifest (3 files) |
 | Server List Ping | Live public server: online, latency, players, version |
 | `.mrpack` export → import | 2 mods referenced by URL/hash; re-import recreated the instance with the same loader and mods |
+| Import from another launcher | Prism-style instance folder (mmc-pack.json) → new instance with mods, config, options and worlds copied; mods then identified on Modrinth |
+| Desktop shortcut | `.desktop` entry with the correct `Exec=… --launch=<id>` (run with `HOME` redirected to a scratch folder) |
+| Launcher update check | GitHub Releases API; repository without releases handled as “no releases yet” |
 
 ## Desktop app (manual, screenshots)
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { Save, Coffee, Cpu, Monitor, Archive, Tag, Boxes, Plus, Trash2 } from "lucide-react";
+import { Save, Coffee, Cpu, Monitor, Archive, Tag, Boxes, Plus, Trash2, ImagePlus } from "lucide-react";
 import { useApp } from "../../store/app";
 import { go } from "../../store/nav";
 import { useT } from "../../i18n";
@@ -58,7 +58,15 @@ export default function InstSettings({ inst }: { inst: Instance }) {
           <Field label={t("create.group")}><input className="input" value={d.group} onChange={(e) => setD({ ...d, group: e.target.value })} /></Field>
           <Field label={t("instSettings.tags")} hint={t("instSettings.tagsHint")}><input className="input" value={d.tags.join(", ")} onChange={(e) => setD({ ...d, tags: e.target.value.split(",").map((x) => x.trim().replace(/^#/, "")).filter(Boolean) })} /></Field>
           <Field label={t("create.icon")}>
-            <div className="row wrap" style={{ gap: 4 }}>{Object.keys(INSTANCE_ICONS).map((k) => <button key={k} aria-label={k} className={`chip ${d.icon === k ? "active" : ""}`} style={{ padding: 3 }} onClick={() => setD({ ...d, icon: k })}><InstanceIcon icon={k} size="sm" /></button>)}</div>
+            <div className="row wrap" style={{ gap: 4 }}>
+              {!INSTANCE_ICONS[d.icon] && <span className="chip active" style={{ padding: 3 }}><InstanceIcon icon={d.icon} id={inst.id} size="sm" /></span>}
+              {Object.keys(INSTANCE_ICONS).map((k) => <button key={k} aria-label={k} className={`chip ${d.icon === k ? "active" : ""}`} style={{ padding: 3 }} onClick={() => setD({ ...d, icon: k })}><InstanceIcon icon={k} size="sm" /></button>)}
+              <Button size="sm" variant="ghost" icon={<ImagePlus size={14} />} onClick={async () => {
+                const f = await openDialog({ filters: [{ name: "Image", extensions: ["png", "jpg", "jpeg", "webp", "gif"] }] });
+                if (typeof f !== "string") return;
+                try { const updated = await api.instanceSetIconImage(inst.id, f); await useApp.getState().refreshInstances(); setD({ ...d, icon: updated.icon }); } catch (e) { toast({ level: "error", title: t("common.failed"), body: errorMessage(e) }); }
+              }}>{t("instSettings.customIcon")}</Button>
+            </div>
           </Field>
         </div>
         <Field label={t("instance.notes")}><textarea className="input" value={d.notes} onChange={(e) => setD({ ...d, notes: e.target.value })} /></Field>

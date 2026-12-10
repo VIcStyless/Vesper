@@ -987,6 +987,43 @@ async fn community_fetch(core: S<'_>, url: String) -> R<String> {
     fetch_limited(&core, &url, 512 * 1024).await
 }
 
+// ---------------------------------------------------------------- launcher updates, importers, shortcuts
+
+#[tauri::command]
+async fn launcher_update_check(core: S<'_>) -> R<updates::LauncherUpdate> {
+    updates::check(&core).await
+}
+
+#[tauri::command]
+fn launcher_update_cached(core: S) -> Option<updates::LauncherUpdate> {
+    updates::cached(&core)
+}
+
+#[tauri::command]
+async fn importers_detect(core: S<'_>) -> R<Vec<importers::ExternalInstance>> {
+    Ok(importers::detect(&core).await)
+}
+
+#[tauri::command]
+async fn importers_detect_folder(core: S<'_>, path: String) -> R<Vec<importers::ExternalInstance>> {
+    importers::detect_folder(&core, std::path::Path::new(&path)).await
+}
+
+#[tauri::command]
+async fn importers_import(core: S<'_>, instance: importers::ExternalInstance, include_worlds: bool) -> R<instance::Instance> {
+    importers::import(&core, &instance, include_worlds).await
+}
+
+#[tauri::command]
+fn shortcut_create(core: S, id: String) -> R<Vec<String>> {
+    shortcuts::create(&core, &id, include_bytes!("../icons/128x128.png"))
+}
+
+#[tauri::command]
+fn instance_set_icon_image(core: S, id: String, path: String) -> R<instance::Instance> {
+    instance::set_icon_image(&core, &id, std::path::Path::new(&path))
+}
+
 // ---------------------------------------------------------------- extensions
 
 #[tauri::command]
@@ -1047,6 +1084,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         cleanup_scan, cleanup_run, organize_screenshots, screenshots, screenshot_delete, files_list, file_read, file_write, uuid_lookup,
         pack_validate, pack_textures, pack_image, instance_content_path, version_compare, size_report, read_json_file, write_text_export,
         user_themes, user_theme_save, user_theme_delete, theme_import_background, community_index, community_fetch,
+        launcher_update_check, launcher_update_cached, importers_detect, importers_detect_folder, importers_import, shortcut_create, instance_set_icon_image,
         extensions_list, extension_permissions, extension_install, extension_remove, extension_set_enabled, extension_storage_get, extension_storage_set
     ]
 }

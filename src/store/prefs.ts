@@ -49,16 +49,20 @@ export const DEFAULT_DASHBOARD: Dashboard = {
   id: "default",
   name: "Default",
   widgets: [
+    // Rows add up to the 12-column grid: xl | l+l | l+s+s | l+s+s | s+s+s+s
     { id: "w-hero", type: "hero", size: "xl" },
     { id: "w-recent", type: "recent", size: "l" },
-    { id: "w-playtime", type: "playtime", size: "m" },
+    { id: "w-playtime", type: "playtime", size: "l" },
     { id: "w-news", type: "news", size: "l" },
     { id: "w-account", type: "account", size: "s" },
     { id: "w-system", type: "system", size: "s" },
     { id: "w-featured", type: "featured", size: "l" },
-    { id: "w-downloads", type: "downloads", size: "m" },
+    { id: "w-downloads", type: "downloads", size: "s" },
     { id: "w-java", type: "java", size: "s" },
     { id: "w-launcher", type: "launcher", size: "s" },
+    { id: "w-quick", type: "quickSettings", size: "s" },
+    { id: "w-crashes", type: "crashes", size: "s" },
+    { id: "w-servers", type: "servers", size: "s" },
   ],
 };
 

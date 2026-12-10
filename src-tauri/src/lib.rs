@@ -44,6 +44,19 @@ pub fn run() {
         .init();
 
     tauri::Builder::default()
+        // Must be first: a second launch (e.g. a desktop shortcut) forwards its arguments here.
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.show();
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+            let get = |name: &str| args.iter().find_map(|a| a.strip_prefix(&format!("--{name}=")).map(|v| v.to_string()));
+            let _ = app.emit(
+                "vesper://deeplink",
+                serde_json::json!({ "page": get("page"), "instance": get("instance"), "launch": get("launch") }),
+            );
+        }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .register_asynchronous_uri_scheme_protocol("vesperext", |ctx, request, responder| {
@@ -99,6 +112,7 @@ pub fn run() {
                     loop {
                         iv.tick().await;
                         vesper_core::automation::tick(&core).await;
+                        vesper_core::updates::auto_check(&core).await;
                     }
                 });
             }

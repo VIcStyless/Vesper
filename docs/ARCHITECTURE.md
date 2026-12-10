@@ -40,6 +40,9 @@ public/community     Bundled theme gallery index
 | `system`, `perf` | Metrics (sysinfo, sysfs, nvidia-smi); profiles and the optimization assistant |
 | `automation` | Rules engine, scheduler tick, templates, run history, confirm-first cleanup |
 | `extensions`, `tools`, `news`, `notify` | Extension packages; built-in tools; Mojang news; notification center |
+| `importers` | Import from Prism Launcher / MultiMC folders, the official launcher's `launcher_profiles.json` and CurseForge `minecraftinstance.json` (copy-only, source untouched) |
+| `shortcuts` | Desktop shortcuts that run `vesper --launch=<id>` (.desktop on Linux, .lnk on Windows, .command on macOS) |
+| `updates` | Launcher update checks against GitHub Releases (opt-out, cached, at most every 6 h) |
 
 ## Data directory
 
@@ -63,7 +66,7 @@ logs/                Launcher logs (daily rotation)
 - A scheduler runs launcher-start automations and ticks every minute (scheduled automations, scheduled snapshots).
 - `vesperext://` serves files of **enabled** extensions only, with a restrictive CSP (`connect-src 'none'`).
 - The asset protocol is scoped at runtime to the themes and instances folders (wallpapers and screenshots).
-- `--page=<name>`, `--instance=<id>` and `--launch=<id>` support deep links and desktop shortcuts.
+- `--page=<name>`, `--instance=<id>` and `--launch=<id>` support deep links and desktop shortcuts; a single-instance guard forwards them to an already running window.
 
 ## Frontend (`src`)
 

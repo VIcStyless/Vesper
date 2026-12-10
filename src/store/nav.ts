@@ -42,5 +42,6 @@ export function followLink(link: string | null) {
     case "crash": return go({ name: "diagnostics", crash: rest });
     case "tool": return go({ name: "tools", tool: rest });
     case "downloads": return go({ name: "downloads" });
+    case "about": return go({ name: "settings", section: "about" });
   }
 }

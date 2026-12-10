@@ -57,7 +57,7 @@ export function CommandPalette() {
     for (const [id, label, icon, run] of actions) out.push({ id, group: t("palette.group.actions"), label, keywords: `${label} ${id}`, icon, run });
     for (const i of instances) {
       out.push({ id: `play-${i.id}`, group: t("palette.group.instances"), label: t("palette.launch", { name: i.name }), keywords: `launch play start run jugar iniciar ${i.name} ${i.minecraft} ${i.loader}`, icon: <Play size={16} />, run: () => { close(); void useApp.getState().launch(i.id); }, hint: `${i.minecraft} · ${i.loader}` });
-      out.push({ id: `open-${i.id}`, group: t("palette.group.instances"), label: t("palette.openInstance", { name: i.name }), keywords: `open ${i.name} abrir`, icon: <InstanceIcon icon={i.icon} size="sm" />, run: nav({ name: "instance", id: i.id }) });
+      out.push({ id: `open-${i.id}`, group: t("palette.group.instances"), label: t("palette.openInstance", { name: i.name }), keywords: `open ${i.name} abrir`, icon: <InstanceIcon icon={i.icon} id={i.id} size="sm" />, run: nav({ name: "instance", id: i.id }) });
       out.push({
         id: `backup-${i.id}`, group: t("palette.group.instances"), label: t("palette.backup", { name: i.name }), keywords: `backup snapshot create instance respaldo copia ${i.name}`, icon: <Archive size={16} />,
         run: () => {

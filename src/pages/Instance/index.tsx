@@ -45,7 +45,7 @@ export default function InstancePage({ id, tab: initialTab }: { id: string; tab?
     <div className="page">
       <button className="back-link" onClick={back}>← {t("common.back")}</button>
       <div className="row" style={{ gap: 18, marginBottom: 18, alignItems: "center" }}>
-        <InstanceIcon icon={i.icon} size="lg" />
+        <InstanceIcon icon={i.icon} id={i.id} size="lg" />
         <div className="grow">
           <div className="row">
             <h1 className="ellipsis">{i.name}</h1>

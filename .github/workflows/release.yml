@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            args: ""
+          - os: windows-latest
+            args: ""
+          - os: macos-15-intel
+            args: "--target universal-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libdbus-1-dev patchelf
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: bake an approved Microsoft client ID into release builds (Settings → Secrets).
+          VESPER_MSA_CLIENT_ID: ${{ secrets.VESPER_MSA_CLIENT_ID }}
+        with:
+          tagName: ${{ github.event.inputs.tag || github.ref_name }}
+          releaseName: "Vesper ${{ github.event.inputs.tag || github.ref_name }}"
+          releaseBody: |
+            Download for your platform below, or visit the website: https://vicstyless.github.io/Vesper/
+
+            **Windows:** `.msi` or `-setup.exe` · **macOS (Intel & Apple Silicon):** `.dmg` · **Linux:** `.AppImage`, `.deb`, `.rpm`
+
+            Builds are not code-signed yet: Windows SmartScreen may ask you to confirm (More info → Run anyway); on macOS, right-click the app → Open the first time.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}

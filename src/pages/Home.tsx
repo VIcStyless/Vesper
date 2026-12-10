@@ -5,7 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
   LayoutGrid, Plus, Check, Trash2, Maximize2, Clock, Star, Newspaper, Sparkles, Download, Coffee, Rocket, UserCircle, SlidersHorizontal,
-  Cpu, Server, Stethoscope, PackageOpen, Library, ExternalLink, Gamepad2, Puzzle,
+  Cpu, Server, Stethoscope, PackageOpen, Library, ExternalLink, Gamepad2, Puzzle, Globe2,
 } from "lucide-react";
 import { useApp, activeAccount } from "../store/app";
 import { go } from "../store/nav";
@@ -186,6 +186,13 @@ function HeroWidget() {
   const prefs = useApp((s) => s.prefs);
   const account = activeAccount(useApp((s) => s.accounts));
   const last = useMemo(() => [...instances].filter((i) => !i.archived).sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0) || Number(b.favorite) - Number(a.favorite) || b.createdAt - a.createdAt)[0], [instances]);
+  const [lastWorld, setLastWorld] = useState<T.WorldInfo | null>(null);
+  useEffect(() => {
+    setLastWorld(null);
+    if (!last?.lastPlayed || !supportsQuickPlay(last.minecraft)) return;
+    void api.worlds(last.id).then((w) => setLastWorld(w.find((x) => x.lastPlayed) ?? null)).catch(() => undefined);
+  }, [last?.id, last?.lastPlayed, last?.minecraft]);
+  const running = useApp((s) => (last ? !!s.running[last.id] : false));
   const hour = new Date().getHours();
   const greeting = prefs.welcome.title || t(hour < 12 ? "home.morning" : hour < 19 ? "home.afternoon" : "home.evening", { name: account?.name ?? t("home.player") });
   return (
@@ -203,8 +210,13 @@ function HeroWidget() {
         {last ? (
           <>
             <PlayButton id={last.id} hero />
+            {lastWorld && !running && (
+              <Button size="lg" icon={<Globe2 size={18} />} onClick={() => void useApp.getState().launch(last.id, { world: lastWorld.folder })} title={t("home.continueWorldHint")}>
+                {t("home.continueWorld", { world: lastWorld.name })}
+              </Button>
+            )}
             <div className="row" style={{ marginLeft: 6 }}>
-              <InstanceIcon icon={last.icon} size="sm" />
+              <InstanceIcon icon={last.icon} id={last.id} size="sm" />
               <div>
                 <div style={{ fontWeight: 650 }}>{last.name}</div>
                 <div className="row tiny"><span className="faint">{last.minecraft}</span><LoaderBadge loader={last.loader} /></div>
@@ -217,6 +229,15 @@ function HeroWidget() {
       </div>
     </Card>
   );
+}
+
+/** Quick Play into a world exists since 23w14a / 1.20 (and every year-numbered release). */
+export function supportsQuickPlay(mc: string): boolean {
+  const snap = /^(\d{2})w(\d{2})[a-z]$/.exec(mc);
+  if (snap) return Number(snap[1]) > 23 || (Number(snap[1]) === 23 && Number(snap[2]) >= 14);
+  const m = /^(\d+)\.(\d+)/.exec(mc);
+  if (!m) return false;
+  return m[1] === "1" ? Number(m[2]) >= 20 : Number(m[1]) >= 24;
 }
 
 function InstanceListWidget({ mode, size }: { mode: "recent" | "favorites"; size: WidgetSize }) {
@@ -233,7 +254,7 @@ function InstanceListWidget({ mode, size }: { mode: "recent" | "favorites"; size
         <div className="list">
           {list.map((i) => (
             <div key={i.id} className="list-row clickable" onClick={() => go({ name: "instance", id: i.id })}>
-              <InstanceIcon icon={i.icon} size="sm" />
+              <InstanceIcon icon={i.icon} id={i.id} size="sm" />
               <div className="grow">
                 <div className="ellipsis" style={{ fontWeight: 600 }}>{i.name}</div>
                 <div className="tiny faint">{i.minecraft} · {duration(i.playtimeSecs)} · {relativeTime(i.lastPlayed)}</div>
@@ -388,10 +409,12 @@ function JavaWidget() {
 function LauncherWidget() {
   const t = useT();
   const info = useApp((s) => s.info);
+  const update = useApp((s) => s.launcherUpdate);
   return (
-    <W title={t("widget.launcher")} icon={<Rocket size={16} />}>
+    <W title={t("widget.launcher")} icon={<Rocket size={16} />} action={<Button size="sm" variant="ghost" onClick={() => go({ name: "settings", section: "about" })}>{t("common.details")}</Button>}>
       <div className="stat"><span className="value">v{info?.version}</span><span className="label">{t("home.installedVersion")}</span></div>
-      <div className="tiny faint">{t("home.updateChannel")}</div>
+      {update?.newer ? <Badge tone="success">{t("about.available", { version: update.latest ?? "" })}</Badge>
+        : <div className="tiny faint">{update?.latest ? t("about.currentLatest", { version: update.latest }) : t("about.neverChecked")}</div>}
     </W>
   );
 }

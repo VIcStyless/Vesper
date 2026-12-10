@@ -41,7 +41,7 @@ const DYNAMIC: Record<string, string[]> = {
   "settings.after": ["keep", "minimize", "close"],
   "settings.notify": ["download", "update", "backup", "crash", "automation", "content", "launcher"],
   "settings.open": ["data", "backups", "logs", "trash"],
-  "settings.section": ["general", "accounts", "java", "downloads", "content", "appearance", "notifications", "shortcuts", "accessibility", "data"],
+  "settings.section": ["general", "accounts", "java", "downloads", "content", "appearance", "notifications", "shortcuts", "accessibility", "data", "about"],
   shortcuts: ["palette", "home", "library", "discover", "servers", "downloads", "settings", "playLast", "newInstance", "notifications", "toggleSidebar", "back"],
   "snapshots.kind": ["manual", "auto", "pre-update", "scheduled", "pre-restore"],
   "studio.diff": ["added", "removed", "changed"],

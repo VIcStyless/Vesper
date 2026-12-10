@@ -183,6 +183,17 @@ fn validate(inst: &Instance) -> Result<()> {
     if inst.name.trim().is_empty() || inst.name.len() > 80 {
         return Err(Error::invalid("instance name must be 1–80 characters"));
     }
+    // Icons are a built-in key, an https image (modpack logos) or "file:<name>" inside the instance folder.
+    let icon_ok = if let Some(f) = inst.icon.strip_prefix("file:") {
+        fsutil::safe_name(f).is_ok()
+    } else if inst.icon.starts_with("https://") {
+        inst.icon.len() < 1024 && !inst.icon.contains(['"', '\'', '<', '>', ' '])
+    } else {
+        inst.icon.len() <= 32 && inst.icon.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+    };
+    if !icon_ok {
+        return Err(Error::invalid("invalid instance icon"));
+    }
     fsutil::safe_name(&inst.minecraft)?;
     if let (Some(a), Some(b)) = (inst.java.min_memory_mb, inst.java.max_memory_mb)
         && a > b
@@ -275,6 +286,31 @@ pub fn switch_version(core: &Core, id: &str, minecraft: &str, loader: Loader, lo
     inst.version_id = None;
     save(core, &inst)?;
     Ok(inst)
+}
+
+/// Use a PNG/JPEG/WebP image as the instance icon (copied into the instance folder).
+pub fn set_icon_image(core: &Core, id: &str, src: &Path) -> Result<Instance> {
+    let mut inst = load(core, id)?;
+    let ext = src.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+    if !["png", "jpg", "jpeg", "webp", "gif"].contains(&ext.as_str()) {
+        return Err(Error::invalid("choose a PNG, JPEG, WebP or GIF image"));
+    }
+    if std::fs::metadata(src)?.len() > 4 * 1024 * 1024 {
+        return Err(Error::invalid("icons are limited to 4 MB"));
+    }
+    let d = dir(core, id)?;
+    for old in std::fs::read_dir(&d)?.flatten() {
+        let n = old.file_name().to_string_lossy().to_string();
+        if n.starts_with("icon.") {
+            let _ = std::fs::remove_file(old.path());
+        }
+    }
+    let name = format!("icon.{ext}");
+    std::fs::copy(src, d.join(&name))?;
+    // Bust webview caches when the image changes.
+    inst.icon = format!("file:{name}");
+    save(core, &inst)?;
+    load(core, id)
 }
 
 pub fn delete(core: &Core, id: &str) -> Result<()> {

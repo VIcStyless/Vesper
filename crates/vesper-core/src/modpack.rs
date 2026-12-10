@@ -211,7 +211,7 @@ pub async fn install_from_source(core: &Core, source: &str, project_id: &str, ve
         name: project.as_ref().map(|p| p.title.clone()).unwrap_or_else(|| v.name.clone()),
         version_name: v.version_number.clone(),
     };
-    let inst = if source == "modrinth" {
+    let mut inst = if source == "modrinth" {
         import_mrpack_linked(core, &dest, project.as_ref().map(|p| p.title.clone()), Some(link)).await?
     } else {
         let mut i = crate::curseforge::import_modpack(core, &dest, project.as_ref().map(|p| p.title.clone())).await?;
@@ -219,6 +219,11 @@ pub async fn install_from_source(core: &Core, source: &str, project_id: &str, ve
         instance::save(core, &i)?;
         i
     };
+    // Show the modpack's own logo for the instance.
+    if let Some(icon) = project.as_ref().and_then(|p| p.icon_url.clone()).filter(|u| u.starts_with("https://") && u.len() < 1024) {
+        inst.icon = icon;
+        instance::save(core, &inst)?;
+    }
     let _ = std::fs::remove_file(&dest);
     Ok(inst)
 }

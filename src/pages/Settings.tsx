@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Settings as SettingsIcon, UserCircle, Coffee, Download, Boxes, Palette, Keyboard, Accessibility, Database, Bell, Save, RotateCcw, FolderOpen, ExternalLink } from "lucide-react";
+import { Settings as SettingsIcon, UserCircle, Coffee, Download, Boxes, Palette, Keyboard, Accessibility, Database, Bell, Save, RotateCcw, FolderOpen, ExternalLink, Heart, RefreshCcw, Globe, Bug, Sparkles } from "lucide-react";
+import { AUTHOR, SOCIALS, PROJECT, ACKNOWLEDGEMENTS } from "../lib/credits";
+import { Markdown } from "../components/Markdown";
+import { isoDate } from "../lib/format";
 import { useApp } from "../store/app";
 import { go } from "../store/nav";
 import { useT, languages } from "../i18n";
@@ -15,7 +18,7 @@ const SECTIONS: { id: string; icon: ReactNode }[] = [
   { id: "general", icon: <SettingsIcon size={16} /> }, { id: "accounts", icon: <UserCircle size={16} /> }, { id: "java", icon: <Coffee size={16} /> },
   { id: "downloads", icon: <Download size={16} /> }, { id: "content", icon: <Boxes size={16} /> }, { id: "appearance", icon: <Palette size={16} /> },
   { id: "notifications", icon: <Bell size={16} /> }, { id: "shortcuts", icon: <Keyboard size={16} /> }, { id: "accessibility", icon: <Accessibility size={16} /> },
-  { id: "data", icon: <Database size={16} /> },
+  { id: "data", icon: <Database size={16} /> }, { id: "about", icon: <Heart size={16} /> },
 ];
 
 export default function Settings({ section }: { section?: string }) {
@@ -50,6 +53,7 @@ export default function Settings({ section }: { section?: string }) {
           {sec === "shortcuts" && <Shortcuts />}
           {sec === "accessibility" && <AccessibilitySection />}
           {sec === "data" && <DataSection />}
+          {sec === "about" && <AboutSection />}
           {dirty && <Callout tone="info">{t("settings.unsavedHint")}</Callout>}
         </div>
       </div>
@@ -69,6 +73,7 @@ function General({ d, setD }: SP) {
       <SettingRow title={t("settings.showHistorical")} desc={t("settings.showHistoricalDesc")}><Toggle label={t("settings.showHistorical")} checked={d.showHistorical} onChange={(v) => setD({ ...d, showHistorical: v })} /></SettingRow>
       <SettingRow title={t("settings.gamemode")} desc={t("settings.gamemodeDesc")}><Toggle label={t("settings.gamemode")} checked={d.launchWithGamemode} onChange={(v) => setD({ ...d, launchWithGamemode: v })} /></SettingRow>
       <SettingRow title={t("settings.backupBeforeUpdates")} desc={t("settings.backupBeforeUpdatesDesc")}><Toggle label={t("settings.backupBeforeUpdates")} checked={d.backupBeforeUpdates} onChange={(v) => setD({ ...d, backupBeforeUpdates: v })} /></SettingRow>
+      <SettingRow title={t("settings.checkUpdates")} desc={t("settings.checkUpdatesDesc")}><Toggle label={t("settings.checkUpdates")} checked={d.checkLauncherUpdates} onChange={(v) => setD({ ...d, checkLauncherUpdates: v })} /></SettingRow>
       <SettingRow title={t("settings.resolution")}><input className="input" type="number" style={{ width: 90 }} value={d.defaultWidth} onChange={(e) => setD({ ...d, defaultWidth: Number(e.target.value) })} />×<input className="input" type="number" style={{ width: 90 }} value={d.defaultHeight} onChange={(e) => setD({ ...d, defaultHeight: Number(e.target.value) })} /></SettingRow>
     </Card>
   );
@@ -259,6 +264,84 @@ function DataSection() {
       </div>
       <div className="small muted" style={{ marginTop: 12 }}>{t("settings.dataNote")}</div>
     </Card>
+    </>
+  );
+}
+
+export function SocialLinks({ compact }: { compact?: boolean }) {
+  return (
+    <div className="row wrap" style={{ gap: 8 }}>
+      {SOCIALS.map((s) => (
+        <button key={s.id} className="social" onClick={() => void openUrl(s.url)} aria-label={s.label} title={s.label}>
+          <span className="social-icon" style={{ ["--icon" as string]: `url(/social/${s.id}.svg)` }} />
+          {!compact && s.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AboutSection() {
+  const t = useT();
+  const info = useApp((s) => s.info);
+  const update = useApp((s) => s.launcherUpdate);
+  const toast = useApp((s) => s.toast);
+  const [checking, setChecking] = useState(false);
+  const check = async () => {
+    setChecking(true);
+    try {
+      const u = await api.launcherUpdateCheck();
+      useApp.setState({ launcherUpdate: u });
+      if (!u.newer) toast({ level: "success", title: u.latest ? t("about.upToDate") : t("about.noReleases") });
+    } catch (e) { toast({ level: "error", title: t("about.checkFailed"), body: errorMessage(e) }); }
+    setChecking(false);
+  };
+  return (
+    <>
+      <Card>
+        <div className="about-hero">
+          <img className="logo" src="/logo.svg" alt="" />
+          <div className="grow">
+            <h2>Vesper <span className="muted" style={{ fontWeight: 500 }}>v{info?.version}</span></h2>
+            <div className="muted">{t("about.tagline")}</div>
+            <div className="row wrap" style={{ marginTop: 10 }}>
+              <Button size="sm" icon={<Globe size={14} />} onClick={() => void openUrl(PROJECT.website)}>{t("about.website")}</Button>
+              <Button size="sm" icon={<span className="social-icon" style={{ ["--icon" as string]: "url(/social/github.svg)" }} />} onClick={() => void openUrl(PROJECT.repo)}>{t("about.source")}</Button>
+              <Button size="sm" icon={<Bug size={14} />} onClick={() => void openUrl(PROJECT.issues)}>{t("about.reportIssue")}</Button>
+            </div>
+          </div>
+        </div>
+      </Card>
+      <Card>
+        <div className="card-title"><Sparkles size={17} /><h3>{t("about.updates")}</h3>
+          <Button size="sm" icon={<RefreshCcw size={14} />} loading={checking} onClick={check}>{t("about.checkNow")}</Button></div>
+        {update?.newer ? (
+          <div className="col">
+            <Callout tone="success" title={t("about.available", { version: update.latest ?? "" })}>{update.publishedAt ? isoDate(update.publishedAt) : ""}</Callout>
+            <div className="row"><Button variant="primary" icon={<Download size={15} />} onClick={() => void openUrl(PROJECT.website)}>{t("about.download")}</Button>
+              <Button variant="ghost" onClick={() => void openUrl(update.url)}>{t("about.releaseNotes")}</Button></div>
+            {update.notes && <div style={{ maxHeight: 220, overflow: "auto" }}><Markdown source={update.notes} /></div>}
+          </div>
+        ) : (
+          <div className="small muted">{update ? (update.latest ? t("about.currentLatest", { version: update.latest }) : t("about.noReleases")) : t("about.neverChecked")}</div>
+        )}
+      </Card>
+      <Card>
+        <div className="card-title"><Heart size={17} color="var(--danger)" /><h3>{t("about.credits")}</h3></div>
+        <div className="credit-card">
+          <img className="avatar" src={AUTHOR.avatar} alt="" referrerPolicy="no-referrer" />
+          <div className="col grow" style={{ gap: 6 }}>
+            <div><div className="small muted">{t("about.createdBy")}</div><h2>{AUTHOR.name} <span className="small muted">@{AUTHOR.handle}</span></h2></div>
+            <SocialLinks />
+            <div><Button size="sm" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void openUrl(AUTHOR.links)}>{t("about.allLinks")}</Button></div>
+          </div>
+        </div>
+      </Card>
+      <Card>
+        <div className="card-title"><h3>{t("about.thanks")}</h3></div>
+        <div className="row wrap" style={{ gap: 6 }}>{ACKNOWLEDGEMENTS.map((a) => <Badge key={a}>{a}</Badge>)}</div>
+        <div className="small muted" style={{ marginTop: 12 }}>{t("about.legal")}</div>
+      </Card>
     </>
   );
 }

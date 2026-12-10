@@ -77,7 +77,7 @@ export function Field({ label, hint, children, error }: { label: ReactNode; hint
 
 export function SearchInput({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (v: string) => void; placeholder: string; autoFocus?: boolean }) {
   return (
-    <div className="input-group grow">
+    <div className="input-group grow" style={{ minWidth: 220 }}>
       <Search size={16} />
       <input className="input" value={value} placeholder={placeholder} aria-label={placeholder} autoFocus={autoFocus} onChange={(e) => onChange(e.target.value)} />
     </div>

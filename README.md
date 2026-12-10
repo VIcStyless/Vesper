@@ -1,71 +1,189 @@
-<p align="center"><img src="public/logo.svg" width="96" alt="Vesper logo"></p>
-<h1 align="center">Vesper</h1>
-<p align="center">A fast, beautiful and deeply customizable Minecraft: Java Edition launcher.<br>
-Instances · mod loaders · Modrinth &amp; CurseForge · modpacks · Java · worlds · servers · crash diagnostics · automation · themes · extensions</p>
+<p align="center">
+  <a href="https://vicstyless.github.io/Vesper/"><img src="docs/assets/banner.png" alt="Vesper — the Minecraft launcher, reimagined" width="100%"></a>
+</p>
 
-![Home dashboard](docs/screenshots/home.png)
+<p align="center">
+  <a href="https://vicstyless.github.io/Vesper/"><img src="https://img.shields.io/badge/Download-Vesper-7c5cff?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAxNmw1LTVoLTN2LThoLTR2OEg3bDUgNXptLTcgMmgxNHYySDV6Ii8+PC9zdmc+" alt="Download Vesper"></a>
+  <a href="https://github.com/VIcStyless/Vesper/releases/latest"><img src="https://img.shields.io/github/v/release/VIcStyless/Vesper?style=for-the-badge&color=3d8bff&label=latest" alt="Latest release"></a>
+  <a href="https://github.com/VIcStyless/Vesper/releases"><img src="https://img.shields.io/github/downloads/VIcStyless/Vesper/total?style=for-the-badge&color=2dd4bf&label=downloads" alt="Downloads"></a>
+  <a href="https://github.com/VIcStyless/Vesper/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/VIcStyless/Vesper/ci.yml?branch=main&style=for-the-badge&label=build" alt="Build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-ffd27a?style=for-the-badge" alt="License GPL-3.0"></a>
+</p>
 
-## Highlights
+<p align="center">
+  <b>Windows · macOS · Linux</b> &nbsp;·&nbsp; English · Español &nbsp;·&nbsp; <a href="README.es.md">Leer en español</a>
+</p>
 
-- **Real engine, not a shell.** Downloads and verifies (SHA-1) the version manifest, client, libraries, natives and assets straight from Mojang; installs **Fabric, Quilt, Forge and NeoForge**; launches with the correct Java and arguments for every version from old alphas to the newest 26.x releases.
-- **Isolated instances.** Own version, loader, mods, packs, shaders, configs, worlds, servers, Java, memory, JVM/game arguments, environment variables and wrapper (gamemoderun, mangohud…). Clone, archive, export/import (Vesper zip, `.mrpack`, CurseForge zip, Prism/MultiMC zip), compare, tag, group, batch operations.
-- **Snapshots with recovery.** Hash-manifest snapshots of an instance: diff any two snapshots (or vs. now), recover single deleted mods/configs, or roll back completely (with an automatic safety snapshot). Scheduled snapshots and retention policies.
-- **Unified content discovery.** Modrinth (and CurseForge with your API key): search with version/loader/category filters, project pages with gallery, versions, changelogs and dependencies; **install plans** that resolve required dependencies and show warnings before anything is downloaded; update previews; per-file rollback; mod profiles; reusable collections.
-- **Mod conflict analyzer.** Reads mod metadata (including jar-in-jar) and flags duplicates, missing/mismatched dependencies (Fabric & Maven ranges), declared incompatibilities, wrong-loader mods, known problematic combinations, memory issues and orphaned configs — with explanations and one-click (confirmed) fixes.
-- **Crash diagnostics.** Every crash is analyzed: OOM, wrong Java, missing dependencies (Fabric & Forge formats), duplicates, mixin failures mapped to the responsible mod, graphics drivers, native crashes (driver DLL detection), bad JVM flags… each with *what happened*, *probable cause*, *suspects*, *confidence* and *how to fix*. Crash history, comparison, Markdown copy and zipped diagnostics export.
-- **Java manager.** Detects installed JDKs/JREs everywhere they usually live, downloads **Mojang's official runtimes** (or Eclipse Temurin where Mojang has none), validates executables and explains compatibility per Minecraft version.
-- **Modpack Studio.** Turn an instance into a modpack: metadata, included folders, versioned `.mrpack` releases, release-to-release diffs and publishing new versions to Modrinth.
-- **Worlds & servers.** World manager (level.dat NBT: name, version, mode, seed, playtime, icon) with backup/restore/export/import/duplicate/rename/transfer; server library with collections, notes, Server List Ping status, latency, history and one-click quick join; per-instance `servers.dat` editor.
-- **Performance center & assistant.** Live CPU/per-core/RAM/GPU/temperature/disk metrics and the game process; an assistant that explains recommendations (memory, GC flags, profiles) and only applies them with consent.
-- **Automation engine.** Visual trigger → conditions → actions rules (before launch, after exit/crash, before updates, launcher start, schedules) with history and templates.
-- **Theme engine.** 12 built-in themes, a full live-preview editor (colors for every element, radius, shadows, fonts, density, motion, transparency, blur, gradients, icon style, image/video/animated/screenshot backgrounds), import/export, share codes and a theme gallery. Themes are validated data — they can't run code.
-- **Customizable everything.** Drag-and-drop dashboard widgets with multiple layouts, sidebar position/width/order/visibility, welcome text, keyboard shortcut editor, command palette (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) with natural-language actions ("launch survival", "find fabric shaders").
-- **Sandboxed extensions.** Widgets and pages in isolated iframes with a permission-checked API — no network, no files, never tokens.
-- **Secure by design.** Microsoft OAuth (device code) → Xbox Live → XSTS → Minecraft services with **ownership verification**; tokens only in the OS keychain; traversal-safe archive handling; strict CSP; secrets redacted from logs.
-- **English and Spanish**, switchable live. Accessible: keyboard navigation, focus rings, ARIA labels, reduced motion.
-- Also a **`vesper` CLI** sharing the same data directory.
+<p align="center">
+  Vesper is a <b>free, open-source launcher for Minecraft: Java Edition</b> that feels like a premium app.<br>
+  Install any version with Fabric, Quilt, Forge or NeoForge, discover mods and modpacks, diagnose crashes in plain language,<br>
+  back up and roll back instances, and make every pixel of the launcher your own.
+</p>
 
-| Library | Discover | Themes |
+<br>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Vesper home dashboard" width="88%">
+</p>
+
+## ✨ Highlights
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🚀 Play anything
+Every Minecraft version from the old alphas to the latest **26.x** releases, with **Fabric, Quilt, Forge and NeoForge**. Vesper downloads and verifies every file and picks the right **Java** automatically (official Mojang runtimes).
+
+</td>
+<td width="33%" valign="top">
+
+### 🧩 Mods without the mess
+Search **Modrinth** and **CurseForge**, preview what will be installed (dependencies included), update with one click and **roll back** if something breaks. The **conflict analyzer** spots duplicates, missing dependencies and known bad combos.
+
+</td>
+<td width="33%" valign="top">
+
+### 🩺 Crashes, explained
+When the game crashes, Vesper tells you **what happened, the likely cause, which mod is suspected, how confident it is and how to fix it** — out-of-memory, wrong Java, mixin errors, graphics drivers and more.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🛟 Snapshots & rollback
+Save the full state of an instance, compare snapshots, **recover a single deleted mod or config**, or roll everything back. Scheduled and automatic backups before updates.
+
+</td>
+<td valign="top">
+
+### 🎨 Make it yours
+**12 built-in themes**, a live theme editor (every color, font, radius, blur, animated and image backgrounds — even a screenshot as wallpaper), a drag-and-drop dashboard, keyboard shortcuts and a **command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+
+</td>
+<td valign="top">
+
+### ⚡ Fast & private
+A native Rust core with a lightweight UI. No account needed to browse, no telemetry, tokens kept in your **system keychain**, and an import tool to bring your instances from **Prism, MultiMC, the official launcher and CurseForge**.
+
+</td>
+</tr>
+</table>
+
+## 📸 Screenshots
+
+| Library | Mods |
+|:---:|:---:|
+| <img src="docs/screenshots/library.png" alt="Library"> | <img src="docs/screenshots/mods.png" alt="Mod manager"> |
+| **Discover** | **Themes** |
+| <img src="docs/screenshots/discover.png" alt="Discover mods and modpacks"> | <img src="docs/screenshots/themes.png" alt="Theme gallery"> |
+| **Aurora theme** | **Sakura theme** |
+| <img src="docs/screenshots/theme-aurora.png" alt="Aurora theme"> | <img src="docs/screenshots/theme-sakura.png" alt="Sakura theme"> |
+| **Cyberpunk theme** | **En español** |
+| <img src="docs/screenshots/theme-cyberpunk.png" alt="Cyberpunk theme"> | <img src="docs/screenshots/spanish.png" alt="Spanish interface"> |
+
+## 🧰 Everything inside
+
+<details open>
+<summary><b>Instances</b></summary>
+
+- Fully isolated instances: version, loader, mods, resource packs, shaders, configs, worlds, servers, Java, memory, JVM/game arguments, environment variables and wrapper commands (gamemoderun, mangohud, prime-run…).
+- Clone, archive, tag, group, favorite, compare and batch-edit instances; custom icons (modpacks show their real logo).
+- Import `.mrpack`, CurseForge zips, Prism/MultiMC exports and **instances from other launchers on your computer**; export as a Vesper backup or a Modrinth modpack.
+- **Desktop shortcuts** that launch an instance directly, and **Continue your last world** straight from the home screen.
+</details>
+
+<details>
+<summary><b>Content & modpacks</b></summary>
+
+- Unified search for mods, modpacks, resource packs, shaders, data packs and plugins with version, loader, category and sort filters.
+- Project pages with gallery, versions, changelogs, dependencies and related content.
+- Install plans that resolve required dependencies and warn about incompatibilities **before** downloading; update previews; per-mod rollback; mod profiles; reusable collections.
+- **Modpack Studio**: turn an instance into a modpack, build versioned `.mrpack` releases, compare releases and publish to Modrinth.
+- Safe modpack updates that keep your own changes (worlds, options, edited configs).
+</details>
+
+<details>
+<summary><b>Diagnostics, performance & Java</b></summary>
+
+- Crash analysis with confidence levels, suspect mods, fixes, crash history, comparison and one-click diagnostic export.
+- Live logs with search and level filters (Minecraft's XML logs are converted to readable text).
+- Performance center: CPU per core, RAM, GPU, temperatures, disks and the game process; an assistant that explains every recommendation and only applies it with your consent.
+- Java manager: detects installed runtimes, downloads Mojang's official runtimes (or Eclipse Temurin) and explains compatibility per version.
+</details>
+
+<details>
+<summary><b>Worlds, servers & automation</b></summary>
+
+- World manager: icons, modes, seeds, playtime, backups, restore, import/export, duplicate, rename and transfer between instances.
+- Server library with collections, notes, live status, latency, player counts, history and one-click join.
+- Automation rules — *before launch*, *after a crash*, *before updates*, *on a schedule*… → snapshot, notify, check updates, analyze, organize screenshots.
+</details>
+
+<details>
+<summary><b>Customization, extensions & tools</b></summary>
+
+- Theme engine, layout editor (sidebar position/width/order), welcome text, density, reduced motion, full keyboard navigation.
+- Sandboxed **extensions** with a permission-checked API for dashboard widgets and pages.
+- 15 built-in tools: version comparison, size analyzer, resource-pack validator & texture previewer, UUID lookup, JSON viewer, config editor, color-code previewer, cleanup and more.
+- A `vesper` **command-line interface** for scripting.
+</details>
+
+## ⬇️ Download
+
+Get the latest version from the **[website](https://vicstyless.github.io/Vesper/)** or the **[releases page](https://github.com/VIcStyless/Vesper/releases/latest)**.
+
+| Platform | File | Notes |
 |---|---|---|
-| ![](docs/screenshots/library.png) | ![](docs/screenshots/discover.png) | ![](docs/screenshots/themes.png) |
+| **Windows 10/11** | `.msi` or `-setup.exe` | Builds aren't code-signed yet: on the SmartScreen prompt choose **More info → Run anyway**. |
+| **macOS** (Intel & Apple Silicon) | `.dmg` | Unsigned: the first time, right-click the app → **Open**. |
+| **Linux** | `.AppImage`, `.deb`, `.rpm` | AppImage: `chmod +x Vesper_*.AppImage` and run. Tested on CachyOS/Arch. |
 
-## Quick start
+> [!IMPORTANT]
+> **Early preview.** Microsoft only lets approved applications sign in to Minecraft, and Vesper's application is still awaiting approval. Until then you can install versions, mods and modpacks, manage worlds and servers and use every tool, but **signing in to play needs an approved application ID** (developers can set their own in *Settings → Accounts*). Details in [docs/BUILDING.md](docs/BUILDING.md).
+
+## 🛠️ Build from source
 
 ```bash
 pnpm install
-pnpm tauri dev                     # run the desktop app in development
-pnpm tauri build                   # optimized build + installers for this OS
-cargo run -p vesper-cli -- --help  # the command-line interface
+pnpm tauri dev        # run in development
+pnpm tauri build      # installers for your platform
 ```
 
-Full instructions: [docs/BUILDING.md](docs/BUILDING.md). Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Extension API: [docs/EXTENSIONS.md](docs/EXTENSIONS.md). Theme format: [docs/THEMES.md](docs/THEMES.md). Test results: [docs/TESTING.md](docs/TESTING.md).
+Requirements and platform notes: **[docs/BUILDING.md](docs/BUILDING.md)** · Architecture: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** · Extensions: **[docs/EXTENSIONS.md](docs/EXTENSIONS.md)** · Themes: **[docs/THEMES.md](docs/THEMES.md)** · Test results: **[docs/TESTING.md](docs/TESTING.md)**
 
-## Microsoft sign-in setup (required to play)
+## 💜 Credits
 
-Microsoft only lets **approved** applications sign in to Minecraft. Before anyone can play with a Vesper build you need your own Azure application ID:
+<table>
+<tr>
+<td width="140" align="center">
+  <a href="https://vicstyles-links.fly.dev"><img src="https://github.com/VIcStyless.png?size=200" width="110" alt="VicStyles" style="border-radius:50%"></a>
+</td>
+<td>
 
-1. Register an app in Microsoft Entra ID (supported accounts: *personal Microsoft accounts*; enable *Allow public client flows*).
-2. Request Minecraft API access for that app ID at <https://aka.ms/mce-reviewappid> and wait for approval.
-3. Enter the ID in **Settings → Accounts**, or bake it in at compile time with `VESPER_MSA_CLIENT_ID=<guid> pnpm tauri build`.
+**Vesper is created and designed by [VicStyles](https://github.com/VIcStyless)** — a student and developer from Spain who loves Linux, PCs and building things.
 
-Accounts without a game license can play the official **demo**. Vesper has no offline/cracked mode and never bypasses ownership checks.
+<a href="https://youtube.com/@VicStyles"><img src="https://img.shields.io/badge/YouTube-VicStyles-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
+<a href="https://instagram.com/vicstylesss"><img src="https://img.shields.io/badge/Instagram-vicstylesss-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram"></a>
+<a href="https://x.com/itsvicstyles"><img src="https://img.shields.io/badge/X-itsvicstyles-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
+<a href="https://www.tiktok.com/@vicstylesfnbr"><img src="https://img.shields.io/badge/TikTok-vicstylesfnbr-000000?style=for-the-badge&logo=tiktok&logoColor=white" alt="TikTok"></a>
+<a href="https://twitch.tv/vicstylesfn"><img src="https://img.shields.io/badge/Twitch-vicstylesfn-9146FF?style=for-the-badge&logo=twitch&logoColor=white" alt="Twitch"></a>
+<a href="https://github.com/VIcStyless"><img src="https://img.shields.io/badge/GitHub-VIcStyless-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+<a href="https://reddit.com/user/ItsVicStyles/"><img src="https://img.shields.io/badge/Reddit-ItsVicStyles-FF4500?style=for-the-badge&logo=reddit&logoColor=white" alt="Reddit"></a>
+<a href="https://steamcommunity.com/profiles/76561199127074388/"><img src="https://img.shields.io/badge/Steam-VicStyles-000000?style=for-the-badge&logo=steam&logoColor=white" alt="Steam"></a>
+<a href="https://www.roblox.com/users/2397800511/profile"><img src="https://img.shields.io/badge/Roblox-VicStyles-000000?style=for-the-badge&logo=roblox&logoColor=white" alt="Roblox"></a>
 
-## Known limitations
+🔗 **All links:** [vicstyles-links.fly.dev](https://vicstyles-links.fly.dev)
 
-- **Microsoft sign-in is untested end-to-end** in this repository: the flow is implemented per the documented Microsoft/Xbox/Minecraft APIs, but it needs an approved client ID (see above) that the project doesn't have yet. Launching was verified by running the exact generated command lines (see TESTING.md).
-- **Built and tested on Linux (CachyOS, X11/XWayland).** Windows and macOS code paths exist (paths, `javaw`, natives, keychain backends, `-XstartOnFirstThread`) and a CI workflow builds them, but they haven't been run on real machines yet.
-- **Forge and NeoForge** are installed through their official installers in headless mode (`--installClient`). Verified with Forge 1.20.1 and NeoForge 21.1; very old Forge installers that predate headless support may fail with a clear error.
-- **CurseForge** requires a personal API key and is unverified here without one; files whose authors disabled third-party downloads are listed for manual download.
-- **Modrinth publishing** from Modpack Studio is implemented against the documented API but untested without a token.
-- **In-game FPS** is not visible to a launcher; GPU utilization depends on driver support (AMD sysfs, `nvidia-smi`).
-- **No auto-updater** is configured; updates are manual until a signed update channel exists.
-- **Community features** are serverless by design: a bundled theme gallery, an optional community index URL, and copy-paste share codes. There are no user accounts or ratings.
-- Extensions run in a sandbox and must use classic `<script>` tags (WebKitGTK doesn't load ES modules over custom schemes).
+</td>
+</tr>
+</table>
 
-## Data location
+Built with [Tauri](https://tauri.app), [Rust](https://www.rust-lang.org), [React](https://react.dev) and [SQLite](https://sqlite.org); content from the [Modrinth](https://modrinth.com) and [CurseForge](https://www.curseforge.com) APIs; icons by [Lucide](https://lucide.dev) and [Simple Icons](https://simpleicons.org). Thanks to the Fabric, Quilt, Forge and NeoForge teams and to Eclipse Adoptium.
 
-`~/.local/share/Vesper` (Linux), `%APPDATA%\Vesper` (Windows), `~/Library/Application Support/Vesper` (macOS), or `$VESPER_HOME`. Data is separate from the app binary; the SQLite database is migrated in place, integrity-checked at startup and backed up daily.
+## 📄 License
 
-## License
+Vesper is free software under the **[GNU GPL v3.0 or later](LICENSE)**.
 
-The Cargo manifests declare GPL-3.0-or-later; confirm the license before publishing. Minecraft is a trademark of Mojang Studios; Vesper is not affiliated with Mojang or Microsoft.
+Minecraft is a trademark of Mojang Studios. Vesper is not affiliated with, endorsed by or sponsored by Mojang or Microsoft. Vesper never bypasses game ownership checks.

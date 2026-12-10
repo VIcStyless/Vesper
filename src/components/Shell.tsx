@@ -302,7 +302,7 @@ export function InstanceRowMini({ id, onClick }: { id: string; onClick?: () => v
   if (!inst) return null;
   return (
     <div className="list-row clickable" onClick={onClick}>
-      <InstanceIcon icon={inst.icon} size="sm" />
+      <InstanceIcon icon={inst.icon} id={inst.id} size="sm" />
       <div className="grow">
         <div className="ellipsis" style={{ fontWeight: 600 }}>{inst.name}</div>
         <div className="tiny faint">{inst.minecraft} · {inst.loader}</div>

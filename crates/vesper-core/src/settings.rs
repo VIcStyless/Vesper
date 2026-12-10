@@ -25,6 +25,7 @@ pub struct Settings {
     pub community_index_url: String,
     pub default_width: u32,
     pub default_height: u32,
+    pub check_launcher_updates: bool,
 }
 
 impl Default for Settings {
@@ -46,6 +47,7 @@ impl Default for Settings {
             community_index_url: String::new(),
             default_width: 1280,
             default_height: 720,
+            check_launcher_updates: true,
         }
     }
 }

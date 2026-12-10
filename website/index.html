@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com https://img.shields.io; connect-src https://api.github.com; script-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Vesper — the Minecraft launcher, reimagined</title>
+  <meta name="description" content="Vesper is a free, open-source Minecraft: Java Edition launcher for Windows, macOS and Linux: Fabric, Quilt, Forge and NeoForge, Modrinth and CurseForge, crash diagnostics, snapshots and deep customization.">
+  <meta name="theme-color" content="#0b0a16">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vesper — the Minecraft launcher, reimagined">
+  <meta property="og:description" content="Free and open source. Mods, modpacks, crash diagnostics, snapshots and themes for Minecraft: Java Edition.">
+  <meta property="og:image" content="https://vicstyless.github.io/Vesper/assets/og.png">
+  <meta property="og:url" content="https://vicstyless.github.io/Vesper/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@itsvicstyles">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Vesper"><img src="assets/logo.svg" alt="" width="34" height="34"><span>Vesper</span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#screenshots" data-i18n="nav.screenshots">Screenshots</a>
+      <a href="#download" data-i18n="nav.download">Download</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="#credits" data-i18n="nav.credits">Credits</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="lang" id="lang" type="button" aria-label="Español / English">ES</button>
+      <a class="btn ghost small" href="https://github.com/VIcStyless/Vesper" rel="noopener"><span class="si si-github"></span><span>GitHub</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-text">
+        <div class="pill"><span class="dot"></span><span id="version-pill" data-i18n="hero.pill">Free &amp; open source · Windows, macOS, Linux</span></div>
+        <h1><span data-i18n="hero.title1">The Minecraft launcher,</span><br><span class="grad" data-i18n="hero.title2">reimagined.</span></h1>
+        <p class="lead" data-i18n="hero.lead">Install any version with Fabric, Quilt, Forge or NeoForge. Discover mods and modpacks, get crashes explained in plain language, roll back with snapshots — and make every pixel your own.</p>
+        <div class="cta">
+          <a class="btn primary big" id="hero-download" href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16l5-5h-3V3h-4v8H7l5 5zm-7 2h14v2H5z"/></svg>
+            <span id="hero-download-label" data-i18n="hero.download">Download Vesper</span>
+          </a>
+          <a class="btn ghost big" href="#features" data-i18n="hero.explore">Explore features</a>
+        </div>
+        <p class="fine" id="hero-fine" data-i18n="hero.fine">No account needed to browse. No telemetry. GPL-3.0.</p>
+      </div>
+      <div class="hero-shot">
+        <div class="window">
+          <img src="assets/screens/dashboard.webp" alt="Vesper home dashboard" width="1320" height="840" fetchpriority="high">
+        </div>
+        <div class="float f1"><span class="fi ok">✓</span><span data-i18n="float.snapshot">Snapshot saved — 312 files</span></div>
+        <div class="float f2"><span class="fi warn">!</span><span data-i18n="float.crash">Crash explained: missing dependency “sodium”</span></div>
+      </div>
+    </section>
+
+    <section class="strip" aria-label="Works with">
+      <span data-i18n="strip.works">Works with</span>
+      <b>Fabric</b><b>Quilt</b><b>Forge</b><b>NeoForge</b><b>Modrinth</b><b>CurseForge</b><b>Java 8 → 25</b>
+    </section>
+
+    <section class="section" id="features">
+      <h2 data-i18n="features.title">Everything you need. Nothing you don't.</h2>
+      <p class="sub" data-i18n="features.sub">A native Rust core with a beautiful interface — fast to start, light on resources, and honest about what it does.</p>
+      <div class="cards">
+        <article class="card"><div class="ic">🚀</div><h3 data-i18n="f1.t">Play any version</h3><p data-i18n="f1.d">From the old alphas to the latest releases, with Fabric, Quilt, Forge and NeoForge. Files are verified and the right Java is downloaded for you.</p></article>
+        <article class="card"><div class="ic">🧩</div><h3 data-i18n="f2.t">Mods without the mess</h3><p data-i18n="f2.d">Search Modrinth and CurseForge, preview dependencies before installing, update in one click and roll back any mod.</p></article>
+        <article class="card"><div class="ic">🩺</div><h3 data-i18n="f3.t">Crashes, explained</h3><p data-i18n="f3.d">What happened, the likely cause, the suspected mod, how confident the diagnosis is and how to fix it.</p></article>
+        <article class="card"><div class="ic">🛟</div><h3 data-i18n="f4.t">Snapshots &amp; rollback</h3><p data-i18n="f4.d">Save an instance's full state, compare snapshots, recover one deleted mod or config, or roll everything back.</p></article>
+        <article class="card"><div class="ic">🔍</div><h3 data-i18n="f5.t">Conflict analyzer</h3><p data-i18n="f5.d">Finds duplicate mods, missing or mismatched dependencies, wrong loaders and known bad combinations — with fixes.</p></article>
+        <article class="card"><div class="ic">🎨</div><h3 data-i18n="f6.t">Make it yours</h3><p data-i18n="f6.d">12 themes, a live theme editor, animated or screenshot wallpapers, a drag-and-drop dashboard and a command palette.</p></article>
+        <article class="card"><div class="ic">📦</div><h3 data-i18n="f7.t">Modpack Studio</h3><p data-i18n="f7.d">Turn an instance into a modpack, build versioned releases, compare them and publish to Modrinth.</p></article>
+        <article class="card"><div class="ic">🌍</div><h3 data-i18n="f8.t">Worlds &amp; servers</h3><p data-i18n="f8.d">Back up and move worlds between instances, track your servers' status and jump straight into a game.</p></article>
+        <article class="card"><div class="ic">↪️</div><h3 data-i18n="f9.t">Bring your instances</h3><p data-i18n="f9.d">Import from Prism Launcher, MultiMC, the official launcher, CurseForge, .mrpack and zip exports.</p></article>
+      </div>
+    </section>
+
+    <section class="section showcase">
+      <div class="show-text">
+        <h2 data-i18n="themes.title">One launcher, any look.</h2>
+        <p class="sub" data-i18n="themes.sub">Switch between built-in themes or design your own — colors, fonts, radius, blur, motion and backgrounds. Themes are pure data, so they're safe to share.</p>
+        <div class="theme-tabs" role="tablist" aria-label="Themes">
+          <button role="tab" aria-selected="true" data-shot="dashboard">Midnight</button>
+          <button role="tab" aria-selected="false" data-shot="theme-aurora">Aurora</button>
+          <button role="tab" aria-selected="false" data-shot="theme-sakura">Sakura</button>
+          <button role="tab" aria-selected="false" data-shot="theme-cyberpunk">Cyberpunk</button>
+          <button role="tab" aria-selected="false" data-shot="theme-ocean">Ocean</button>
+        </div>
+      </div>
+      <div class="window tilt"><img id="theme-shot" src="assets/screens/dashboard.webp" alt="Vesper with the Midnight theme" width="1320" height="840" loading="lazy"></div>
+    </section>
+
+    <section class="section" id="screenshots">
+      <h2 data-i18n="shots.title">A closer look</h2>
+      <div class="gallery">
+        <figure><img src="assets/screens/library.webp" alt="Library" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.library">Your library</figcaption></figure>
+        <figure><img src="assets/screens/mods.webp" alt="Mod manager" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.mods">Mod manager</figcaption></figure>
+        <figure><img src="assets/screens/discover.webp" alt="Discover" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.discover">Discover mods &amp; modpacks</figcaption></figure>
+        <figure><img src="assets/screens/themes.webp" alt="Themes" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.themes">Themes</figcaption></figure>
+        <figure><img src="assets/screens/worlds.webp" alt="Worlds" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.worlds">Worlds</figcaption></figure>
+        <figure><img src="assets/screens/spanish.webp" alt="Spanish interface" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.spanish">English &amp; Español</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <h2 data-i18n="dl.title">Download Vesper</h2>
+      <p class="sub"><span id="dl-version" data-i18n="dl.loading">Checking the latest release…</span></p>
+      <div class="notice" role="note">
+        <strong data-i18n="dl.previewTitle">Early preview</strong>
+        <span data-i18n="dl.previewBody">Microsoft only lets approved apps sign in to Minecraft, and Vesper's approval is pending. You can already install versions, mods and modpacks and use every tool; signing in to play needs an approved application ID.</span>
+      </div>
+      <div class="platforms">
+        <article class="platform" data-os="windows">
+          <div class="os-ic"><span class="si si-windows"></span></div><h3>Windows</h3><p class="muted" data-i18n="dl.winReq">Windows 10 or 11 (64-bit)</p>
+          <div class="assets" data-kind="windows"></div>
+          <p class="hint" data-i18n="dl.winHint">Not code-signed yet: on the SmartScreen prompt choose “More info → Run anyway”.</p>
+        </article>
+        <article class="platform" data-os="mac">
+          <div class="os-ic"><span class="si si-apple"></span></div><h3>macOS</h3><p class="muted" data-i18n="dl.macReq">Intel &amp; Apple Silicon (universal)</p>
+          <div class="assets" data-kind="mac"></div>
+          <p class="hint" data-i18n="dl.macHint">Unsigned: the first time, right-click the app and choose “Open”.</p>
+        </article>
+        <article class="platform" data-os="linux">
+          <div class="os-ic"><span class="si si-linux"></span></div><h3>Linux</h3><p class="muted" data-i18n="dl.linuxReq">x86_64 · AppImage, Debian/Ubuntu, Fedora</p>
+          <div class="assets" data-kind="linux"></div>
+          <p class="hint" data-i18n="dl.linuxHint">AppImage: make it executable (chmod +x) and run it. Arch/CachyOS: the AppImage works great.</p>
+        </article>
+      </div>
+      <p class="center"><a class="link" id="all-releases" href="https://github.com/VIcStyless/Vesper/releases" data-i18n="dl.all">All releases &amp; release notes →</a></p>
+    </section>
+
+    <section class="section" id="faq">
+      <h2 data-i18n="faq.title">Questions</h2>
+      <div class="faq">
+        <details><summary data-i18n="q1">Is Vesper free?</summary><p data-i18n="a1">Yes — free and open source under the GPL-3.0. No ads, no telemetry, no account required to browse.</p></details>
+        <details><summary data-i18n="q2">Is it safe?</summary><p data-i18n="a2">The full source code is public. Downloads are verified with checksums, credentials are stored in your system keychain, themes can't run code, and extensions run in a sandbox without network or file access.</p></details>
+        <details><summary data-i18n="q3">Why can't I sign in yet?</summary><p data-i18n="a3">Microsoft requires every launcher to use an application ID approved for Minecraft. Vesper's approval is pending. Vesper will never offer “cracked” or offline accounts or bypass ownership checks.</p></details>
+        <details><summary data-i18n="q4">Will my existing mods and worlds work?</summary><p data-i18n="a4">Import instances from Prism Launcher, MultiMC, the official launcher and CurseForge, or modpacks as .mrpack/zip. Files are copied, so your other launcher is never touched.</p></details>
+        <details><summary data-i18n="q5">Which Minecraft versions are supported?</summary><p data-i18n="a5">All Java Edition versions in Mojang's official list — releases, snapshots and historical versions — with the matching Java runtime downloaded automatically.</p></details>
+        <details><summary data-i18n="q6">Where is my data stored?</summary><p data-i18n="a6">In your user data folder, separate from the app, so updating or reinstalling never touches your instances. The database is backed up daily.</p></details>
+      </div>
+    </section>
+
+    <section class="section" id="credits">
+      <h2 data-i18n="credits.title">Made by VicStyles</h2>
+      <div class="credit">
+        <img class="avatar" src="https://github.com/VIcStyless.png?size=240" alt="VicStyles" width="120" height="120" loading="lazy" referrerpolicy="no-referrer">
+        <div>
+          <p class="sub left" data-i18n="credits.bio">Vesper is created and designed by VicStyles — a student and developer from Spain who loves Linux, PCs and building things. Follow along:</p>
+          <div class="socials">
+            <a href="https://youtube.com/@VicStyles" rel="noopener me" aria-label="YouTube"><span class="si si-youtube"></span>YouTube</a>
+            <a href="https://instagram.com/vicstylesss" rel="noopener me" aria-label="Instagram"><span class="si si-instagram"></span>Instagram</a>
+            <a href="https://x.com/itsvicstyles" rel="noopener me" aria-label="X"><span class="si si-x"></span>X</a>
+            <a href="https://www.tiktok.com/@vicstylesfnbr" rel="noopener me" aria-label="TikTok"><span class="si si-tiktok"></span>TikTok</a>
+            <a href="https://twitch.tv/vicstylesfn" rel="noopener me" aria-label="Twitch"><span class="si si-twitch"></span>Twitch</a>
+            <a href="https://github.com/VIcStyless" rel="noopener me" aria-label="GitHub"><span class="si si-github"></span>GitHub</a>
+            <a href="https://reddit.com/user/ItsVicStyles/" rel="noopener me" aria-label="Reddit"><span class="si si-reddit"></span>Reddit</a>
+            <a href="https://steamcommunity.com/profiles/76561199127074388/" rel="noopener me" aria-label="Steam"><span class="si si-steam"></span>Steam</a>
+            <a href="https://www.roblox.com/users/2397800511/profile" rel="noopener me" aria-label="Roblox"><span class="si si-roblox"></span>Roblox</a>
+          </div>
+          <a class="link" href="https://vicstyles-links.fly.dev" rel="noopener" data-i18n="credits.links">All my links →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div><img src="assets/logo.svg" alt="" width="22" height="22"> <b>Vesper</b> · © 2026 VicStyles · <a href="https://github.com/VIcStyless/Vesper/blob/main/LICENSE">GPL-3.0</a> · <a href="https://github.com/VIcStyless/Vesper">GitHub</a></div>
+    <div class="muted small" data-i18n="footer.legal">Minecraft is a trademark of Mojang Studios. Vesper is not affiliated with or endorsed by Mojang or Microsoft.</div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden><img alt=""></div>
+</body>
+</html>

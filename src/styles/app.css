@@ -388,3 +388,12 @@ table.table td { padding: 8px 10px; border-bottom: 1px solid color-mix(in srgb, 
 .lightbox { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.88); display: grid; place-items: center; cursor: zoom-out; }
 .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 8px; }
 .mc-preview { font-family: "Minecraftia", "JetBrains Mono", monospace; background: #1c1c1c; padding: 14px; border-radius: 8px; text-shadow: 2px 2px 0 rgba(0,0,0,0.6); white-space: pre-wrap; font-size: 15px; }
+.inst-icon.has-image { padding: 0; overflow: hidden; background: var(--surface-solid); }
+.inst-icon.has-image img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+.social { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--border); background: color-mix(in srgb, var(--text) 4%, transparent); color: var(--text); cursor: pointer; font-weight: 550; transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast); }
+.social:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); transform: translateY(-1px); }
+.social-icon { width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; flex-shrink: 0; }
+.credit-card { display: flex; gap: 18px; align-items: center; }
+.credit-card .avatar { width: 84px; height: 84px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--primary) 60%, transparent); box-shadow: 0 10px 30px -10px var(--primary); object-fit: cover; background: var(--surface-solid); }
+.about-hero { display: flex; gap: 20px; align-items: center; }
+.about-hero img.logo { width: 84px; height: 84px; border-radius: 22px; }

@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { writeText } from "../lib/clipboard";
-import { Copy, ExternalLink, FileUp, LogIn, PackageCheck, AlertTriangle, ShieldCheck, Plus } from "lucide-react";
+import { Copy, ExternalLink, FileUp, LogIn, PackageCheck, AlertTriangle, ShieldCheck, Plus, Search, FolderSearch, ArrowDownToLine } from "lucide-react";
 import { useApp } from "../store/app";
 import { go } from "../store/nav";
 import { useT } from "../i18n";
 import { api, errorMessage } from "../lib/ipc";
-import type { Loader, LoaderVersion, ManifestVersion, Plan, DeviceCodeInfo } from "../lib/types";
+import type { Loader, LoaderVersion, ManifestVersion, Plan, DeviceCodeInfo, ExternalInstance } from "../lib/types";
 import { Button, Modal, Field, Segmented, Callout, Spinner, Badge } from "./ui";
 import { INSTANCE_ICONS, InstanceIcon } from "./InstanceIcon";
 import { bytes } from "../lib/format";
@@ -163,6 +163,8 @@ export function CreateInstanceDialog() {
           <Callout tone="info" title={t("create.importTitle")}>{t("create.importBody")}</Callout>
           <Button variant="primary" icon={<FileUp size={16} />} loading={busy} onClick={importFile}>{t("create.chooseFile")}</Button>
           <Button variant="ghost" onClick={() => { close(); go({ name: "discover", kind: "modpack" }); }}>{t("create.browseModpacks")}</Button>
+          <div className="divider" />
+          <OtherLaunchers onImported={(id) => { close(); go({ name: "instance", id }); }} />
         </div>
       )}
     </Modal>
@@ -282,5 +284,57 @@ export function PlanDialog({ plan, onClose, onDone }: { plan: Plan; onClose: () 
         <div className="small muted"><AlertTriangle size={14} /> {t("plan.skipped")}: {plan.skipped.join(", ")}</div>
       )}
     </Modal>
+  );
+}
+
+const LAUNCHER_NAMES: Record<string, string> = { prism: "Prism Launcher", multimc: "MultiMC", official: "Minecraft Launcher", curseforge: "CurseForge" };
+
+function OtherLaunchers({ onImported }: { onImported: (id: string) => void }) {
+  const t = useT();
+  const toast = useApp((s) => s.toast);
+  const [found, setFound] = useState<ExternalInstance[] | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [worlds, setWorlds] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const scan = async (folder?: string) => {
+    setScanning(true);
+    try { setFound(folder ? await api.importersDetectFolder(folder) : await api.importersDetect()); } catch (e) { toast({ level: "error", title: t("import.scanFailed"), body: errorMessage(e) }); }
+    setScanning(false);
+  };
+  const key = (e: ExternalInstance) => `${e.launcher}:${e.gameDir}:${e.profile ?? ""}`;
+  return (
+    <div className="col">
+      <div className="row"><strong className="grow">{t("import.title")}</strong>
+        <Button size="sm" icon={<Search size={14} />} loading={scanning} onClick={() => scan()}>{t("import.scan")}</Button>
+        <Button size="sm" variant="ghost" icon={<FolderSearch size={14} />} onClick={async () => { const d = await openDialog({ directory: true }); if (typeof d === "string") void scan(d); }}>{t("import.chooseFolder")}</Button>
+      </div>
+      <div className="small muted">{t("import.hint")}</div>
+      {found && (found.length === 0 ? <div className="small faint">{t("import.none")}</div> : (
+        <>
+          <label className="row small" style={{ cursor: "pointer" }}><input type="checkbox" checked={worlds} onChange={(e) => setWorlds(e.target.checked)} />{t("import.includeWorlds")}</label>
+          <div className="list" style={{ maxHeight: 260, overflow: "auto" }}>
+            {found.map((e) => (
+              <div key={key(e)} className="list-row">
+                <div className="grow">
+                  <div className="row"><strong className="ellipsis">{e.name}</strong><Badge>{LAUNCHER_NAMES[e.launcher] ?? e.launcher}</Badge></div>
+                  <div className="tiny faint ellipsis">{e.minecraft} · {t(`loader.${e.loader}`)}{e.loaderVersion ? ` ${e.loaderVersion}` : ""} · {t("import.counts", { mods: e.mods, worlds: e.worlds })}</div>
+                  {e.notes.map((n) => <div key={n} className="tiny" style={{ color: "var(--warning)" }}>{n}</div>)}
+                </div>
+                <Button size="sm" icon={<ArrowDownToLine size={14} />} loading={busy === key(e)} onClick={async () => {
+                  setBusy(key(e));
+                  try {
+                    const inst = await api.importersImport(e, worlds);
+                    await useApp.getState().refreshInstances();
+                    toast({ level: "success", title: t("create.imported", { name: inst.name }), body: t("import.copied") });
+                    onImported(inst.id);
+                  } catch (err) { toast({ level: "error", title: t("create.importFailed"), body: errorMessage(err) }); }
+                  setBusy(null);
+                }}>{t("import.import")}</Button>
+              </div>
+            ))}
+          </div>
+        </>
+      ))}
+    </div>
   );
 }

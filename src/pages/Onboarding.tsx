@@ -4,6 +4,7 @@ import { useApp } from "../store/app";
 import { useT, languages } from "../i18n";
 import { BUILTIN_THEMES } from "../theme/builtins";
 import { Button, Modal, Segmented } from "../components/ui";
+import { AUTHOR } from "../lib/credits";
 
 export function Onboarding() {
   const t = useT();
@@ -24,6 +25,7 @@ export function Onboarding() {
       {step === 0 && (
         <div className="col">
           <p className="muted">{t("onboarding.intro")}</p>
+          <div className="row small"><img src={AUTHOR.avatar} alt="" referrerPolicy="no-referrer" style={{ width: 28, height: 28, borderRadius: "50%" }} /><span className="muted">{t("onboarding.madeBy", { name: AUTHOR.name })}</span></div>
           <div className="row"><Languages size={18} /><strong>{t("settings.language")}</strong></div>
           {settings && (
             <Segmented label={t("settings.language")} value={settings.language} onChange={(l) => void saveSettings({ ...settings, language: l })}

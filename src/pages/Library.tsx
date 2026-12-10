@@ -9,7 +9,7 @@ import type { Instance, InstanceDiff } from "../lib/types";
 import { duration, relativeTime } from "../lib/format";
 import { Button, Card, Empty, IconButton, LoaderBadge, PageHeader, SearchInput, Segmented, Confirm, Prompt, Modal, Badge } from "../components/ui";
 import { PlayButton } from "../components/Shell";
-import { InstanceIcon, INSTANCE_ICONS } from "../components/InstanceIcon";
+import { InstanceIcon, iconColor } from "../components/InstanceIcon";
 
 type Sort = "lastPlayed" | "name" | "playtime" | "created";
 
@@ -155,8 +155,8 @@ function InstanceCard({ inst, running, selecting, selected, onSelect }: { inst: 
   return (
     <Card pad={false} className="instance-card hover" onClick={() => (selecting ? onSelect() : go({ name: "instance", id: inst.id }))} aria-label={inst.name}
       style={selected ? { outline: "2px solid var(--primary)" } : undefined}>
-      <div className="banner" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${(INSTANCE_ICONS[inst.icon] ?? INSTANCE_ICONS.grass).color} 42%, transparent), color-mix(in srgb, var(--primary) 22%, transparent))` }}>
-        <div className="inst-icon-wrap"><InstanceIcon icon={inst.icon} /></div>
+      <div className="banner" style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${iconColor(inst.icon)} 42%, transparent), color-mix(in srgb, var(--primary) 22%, transparent))` }}>
+        <div className="inst-icon-wrap"><InstanceIcon icon={inst.icon} id={inst.id} /></div>
         {inst.favorite && <Star className="fav" size={16} fill="var(--accent)" color="var(--accent)" aria-label={t("library.favorite")} />}
         {selecting && <input type="checkbox" checked={selected} readOnly style={{ position: "absolute", left: 10, top: 10 }} aria-label={t("library.select")} />}
       </div>
@@ -190,7 +190,7 @@ function VirtualList({ items, selecting, selected, onSelect }: { items: Instance
               <div key={i.id} className="list-row clickable" style={{ position: "absolute", top: 0, left: 0, right: 0, transform: `translateY(${row.start}px)`, height: 62 }}
                 onClick={() => (selecting ? onSelect(i.id) : go({ name: "instance", id: i.id }))}>
                 {selecting && <input type="checkbox" checked={selected.has(i.id)} readOnly aria-label={t("library.select")} />}
-                <InstanceIcon icon={i.icon} size="sm" />
+                <InstanceIcon icon={i.icon} id={i.id} size="sm" />
                 <div className="grow">
                   <div className="row"><span className="ellipsis" style={{ fontWeight: 600 }}>{i.name}</span>{i.favorite && <Star size={13} fill="var(--accent)" color="var(--accent)" />}</div>
                   <div className="tiny faint">{i.group || "—"} {i.tags.map((x) => `#${x}`).join(" ")}</div>

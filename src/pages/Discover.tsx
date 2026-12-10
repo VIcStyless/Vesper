@@ -43,7 +43,8 @@ export default function Discover({ initial }: { initial: Extract<Route, { name: 
   const { versions } = useVersions(false, false);
   const reqId = useRef(0);
 
-  useEffect(() => { if (inst) { setVersion(inst.minecraft); if (kind === "mod" || kind === "modpack") setLoader(inst.loader === "vanilla" ? "" : inst.loader); } }, [inst, kind]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (inst) { setVersion(inst.minecraft); if (kind === "mod" || kind === "modpack") setLoader(inst.loader === "vanilla" ? "" : inst.loader); } }, [inst?.id, kind]);
   useEffect(() => { const h = setTimeout(() => setDebounced(query), 300); return () => clearTimeout(h); }, [query]);
   useEffect(() => { if (source === "modrinth") void fetchCategories().then(setAllCats).catch(() => setAllCats([])); }, [source]);
   useEffect(() => { if (kind === "world" && source === "modrinth") setSource(info?.curseforgeEnabled ? "curseforge" : "modrinth"); }, [kind, source, info]);
