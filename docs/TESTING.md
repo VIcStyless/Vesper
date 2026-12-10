@@ -22,7 +22,9 @@ What the unit tests cover: path-traversal rejection, safe names, zip round-trip 
 | **Fabric 1.21.1 boot** | Generated command run with the managed Java: Fabric Loader 0.20.1, Mixin, LWJGL 3.3.3, sound engine, texture atlases → main menu. (Expected `401` from authlib because a placeholder token was used.) |
 | Forge 1.20.1-47.4.28 install | Official installer in headless mode, 81 libraries |
 | **Forge 1.20.1 boot** | ModLauncher, Forge mod loading, LWJGL, sound engine, block atlas → main menu |
-| NeoForge 21.1.268 install | Official installer, 92 libraries (boot not attempted) |
+| **Vanilla 1.8.9 boot** (legacy path) | Mojang `jre-legacy` (Java 1.8.0_202) installed; legacy classifier natives extracted (LWJGL 2.9.4, OpenAL, jinput); legacy `minecraftArguments` → OpenAL, sound system, texture atlas |
+| NeoForge 21.1.268 install | Official installer, 92 libraries |
+| **NeoForge 21.1 boot** | ModLauncher, NeoForge mod loading, LWJGL 3.3.3, sound engine, block atlas → main menu (missing optional `libflite` narrator library is a normal Linux warning) |
 | Modrinth search | Results with downloads, follows and categories |
 | Install with dependencies | `sodium-extra` → plan adds required `sodium`; both downloaded and indexed |
 | Conflict analyzer | Clean instance: no false positives (Sodium's jar-in-jar Fabric API modules recognized). Broken instance: duplicate jar, missing `sodium`, shared mixin config detected |
@@ -33,12 +35,16 @@ What the unit tests cover: path-traversal rejection, safe names, zip round-trip 
 
 ## Desktop app (manual, screenshots)
 
-Built with `pnpm tauri build --debug --no-bundle` and opened on Home, Library, instance overview, Discover (live Modrinth results and categories), Themes (12 themes), Performance (live CPU/RAM/GPU/temperatures/disks) and Java (managed + system runtimes). Issues found this way and fixed: hero Play button stretched (CSS class collision), instance-card icon offset, never-played hero text, Btrfs subvolumes listed as separate disks, extension module loading and iframe backdrop.
+Built with `pnpm tauri build --debug --no-bundle` and opened on Home, Library, instance overview, Discover (live Modrinth results and categories), Themes (12 themes), Performance (live CPU/RAM/GPU/temperatures/disks) and Java (managed + system runtimes). Issues found this way and fixed: root grid growing wider than the window with long (Spanish) labels, hero Play button stretched (CSS class collision), instance-card icon offset, never-played hero text, Btrfs subvolumes listed as separate disks, extension module loading and iframe backdrop.
 
 The sample extension (`extensions/samples/playtime-goals`) was installed and rendered on the dashboard through the sandboxed bridge (`theme.get`, `instances.list`, `storage.get`).
+
+## Packaging and footprint
+
+`pnpm tauri build` produced `.deb`, `.rpm`, `.AppImage` and a pacman package (`.deb`/`.rpm` ≈ 10.8 MB, AppImage ≈ 116 MB because it bundles WebKitGTK; release binary 27.5 MB). Memory of the release build on the Library page, measured as proportional set size: launcher process ≈ 130 MB, WebKit web process ≈ 144 MB, WebKit network process ≈ 40 MB (most of it is the shared WebKitGTK/GTK stack).
 
 ## Not verified
 
 - **Microsoft sign-in end-to-end** — needs an approved Azure client ID; therefore launching *from the UI* (which requires an account) was not exercised. The launch pipeline itself was verified through the generated command lines above.
 - **Windows and macOS** — not run; CI workflow provided.
-- **CurseForge** (needs API key), **Modrinth publishing** (needs token), NeoForge boot, quick-play into servers, very old (pre-1.6) versions in practice.
+- **CurseForge** (needs API key), **Modrinth publishing** (needs token), quick-play into servers, pre-1.6 versions (virtual/legacy asset layouts are implemented but untested).

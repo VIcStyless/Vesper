@@ -269,6 +269,26 @@ pub fn free_space(path: &Path) -> Option<u64> {
         .map(|d| d.available_space())
 }
 
+/// Read one entry from a zip into memory (bounded to 512 MiB, for embedded jars).
+pub fn zip_read_entry_large(archive: &Path, name: &str) -> Result<Option<Vec<u8>>> {
+    let file = File::open(archive)?;
+    let mut zip = zip::ZipArchive::new(io::BufReader::new(file))?;
+    let name = name.trim_start_matches('/');
+    let res = match zip.by_name(name) {
+        Ok(mut e) => {
+            if e.size() > 512 * 1024 * 1024 {
+                return Err(Error::invalid(format!("{name} is too large")));
+            }
+            let mut buf = Vec::with_capacity(e.size() as usize);
+            e.read_to_end(&mut buf)?;
+            Some(buf)
+        }
+        Err(zip::result::ZipError::FileNotFound) => None,
+        Err(e) => return Err(e.into()),
+    };
+    Ok(res)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -300,24 +320,4 @@ mod tests {
         assert_eq!(unzip_safe(&z, &dst, "root/").unwrap(), 2);
         assert_eq!(fs::read_to_string(dst.join("sub/b.txt")).unwrap(), "world");
     }
-}
-
-/// Read one entry from a zip into memory (bounded to 512 MiB, for embedded jars).
-pub fn zip_read_entry_large(archive: &Path, name: &str) -> Result<Option<Vec<u8>>> {
-    let file = File::open(archive)?;
-    let mut zip = zip::ZipArchive::new(io::BufReader::new(file))?;
-    let name = name.trim_start_matches('/');
-    let res = match zip.by_name(name) {
-        Ok(mut e) => {
-            if e.size() > 512 * 1024 * 1024 {
-                return Err(Error::invalid(format!("{name} is too large")));
-            }
-            let mut buf = Vec::with_capacity(e.size() as usize);
-            e.read_to_end(&mut buf)?;
-            Some(buf)
-        }
-        Err(zip::result::ZipError::FileNotFound) => None,
-        Err(e) => return Err(e.into()),
-    };
-    Ok(res)
 }

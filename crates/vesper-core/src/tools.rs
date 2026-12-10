@@ -259,11 +259,10 @@ pub fn validate_pack(core: &Core, path: &Path, instance_id: Option<&str>) -> Res
                 _ => "other",
             };
             *r.counts.entry(kind.into()).or_default() += 1;
-            if n.chars().any(|c| c.is_ascii_uppercase()) {
-                if r.warnings.len() < 40 {
+            if n.chars().any(|c| c.is_ascii_uppercase())
+                && r.warnings.len() < 40 {
                     r.warnings.push(format!("Uppercase characters are not allowed in resource paths: {n}"));
                 }
-            }
         } else if parts.first() == Some(&"data") && parts.len() >= 3 {
             *r.counts.entry("data".into()).or_default() += 1;
         }
