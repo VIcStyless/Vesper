@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1238"/>
+      <stop offset="0.55" stop-color="#3b2a8c"/>
+      <stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#d9d2ff" stop-opacity="0.85"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.26" r="0.35">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#bg)"/>
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#glow)"/>
+  <!-- isometric block -->
+  <g transform="translate(512 585)">
+    <path d="M0 -250 L216 -125 L0 0 L-216 -125 Z" fill="url(#top)"/>
+    <path d="M-216 -125 L0 0 L0 250 L-216 125 Z" fill="#b8a9ff" fill-opacity="0.75"/>
+    <path d="M216 -125 L0 0 L0 250 L216 125 Z" fill="#8f7bff" fill-opacity="0.8"/>
+    <path d="M0 0 L0 250" stroke="#ffffff" stroke-opacity="0.35" stroke-width="6"/>
+  </g>
+  <!-- evening star -->
+  <path d="M742 166 C752 236 770 254 840 264 C770 274 752 292 742 362 C732 292 714 274 644 264 C714 254 732 236 742 166 Z" fill="#ffd27a"/>
+</svg>

@@ -1,0 +1,40 @@
+[package]
+name = "vesper-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Minecraft engine for the Vesper launcher: versions, assets, loaders, instances, content, launching, diagnostics"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "stream", "http2", "charset", "form", "query", "multipart"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+futures = "0.3"
+sha1 = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
+fastnbt = "2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+walkdir = "2"
+sysinfo = "0.37"
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+url = "2"
+base64 = "0.22"
+toml = "0.9"
+dirs = "6"
+parking_lot = "0.12"
+tokio-util = "0.7"
+hickory-resolver = "0.25"
+tar = "0.4"
+
+[dev-dependencies]
+tempfile = "3"

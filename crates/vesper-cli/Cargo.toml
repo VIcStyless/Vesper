@@ -1,0 +1,17 @@
+[package]
+name = "vesper-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Command-line interface to the Vesper launcher engine"
+
+[[bin]]
+name = "vesper"
+path = "src/main.rs"
+
+[dependencies]
+vesper-core = { path = "../vesper-core" }
+tokio.workspace = true
+serde_json.workspace = true
+serde = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

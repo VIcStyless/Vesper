@@ -1,0 +1,11 @@
+{
+  "id": "playtime-goals",
+  "name": "Playtime Goals",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "Vesper",
+  "description": "Set a weekly playtime goal and track it on your dashboard. Demonstrates the Vesper extension API.",
+  "permissions": ["instances:read", "notifications", "storage"],
+  "widgets": [{ "id": "goal", "title": "Playtime goal", "entry": "widget.html", "height": 170 }],
+  "pages": [{ "id": "settings", "title": "Playtime goal settings", "entry": "page.html" }]
+}

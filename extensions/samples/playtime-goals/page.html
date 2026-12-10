@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  body { font-family: var(--font, sans-serif); color: var(--text, #eee); background: transparent; padding: 8px; }
+  input { background: var(--surface-solid); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; width: 120px; }
+  button { background: var(--primary); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h2>Weekly playtime goal</h2>
+  <p>Hours per week: <input id="goal" type="number" min="1" max="200" /> <button id="save">Save</button></p>
+  <p id="status"></p>
+<script src="vesper.js"></script>
+<script>
+(async () => {
+  await vesperTheme();
+  const input = document.getElementById("goal");
+  input.value = (await vesper("storage.get", { key: "goalHours" })) ?? 10;
+  document.getElementById("save").onclick = async () => {
+    await vesper("storage.set", { key: "goalHours", value: String(Math.max(1, Number(input.value) || 10)) });
+    await vesper("storage.set", { key: "notified", value: "" });
+    document.getElementById("status").textContent = "Saved.";
+  };
+})();
+</script>
+</body>
+</html>

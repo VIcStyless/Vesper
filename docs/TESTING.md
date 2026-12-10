@@ -1,0 +1,44 @@
+# Test results
+
+Environment: CachyOS Linux (kernel 7.3), Intel i5-7300HQ, 16 GB RAM, Wayland session (app via XWayland for screenshots), Rust 1.100, Node 26. Date: 2026-12-10.
+
+## Automated tests
+
+| Suite | Command | Result |
+|---|---|---|
+| Core unit tests | `cargo test -p vesper-core` | **46 passed** |
+| Frontend tests | `pnpm test` | **9 passed** |
+| Type checking | `pnpm typecheck` | clean |
+
+What the unit tests cover: path-traversal rejection, safe names, zip round-trip and zip-slip; DB migrations, KV, backup and recovery from a corrupt file; download manager (cached-file skip, unreachable host → failed + retryable); Maven coordinates, OS/arch/feature rules, inheritance merging and library/native resolution (modern and legacy classifier natives); argument substitution; Java version parsing and selection; NeoForge→Minecraft version mapping; loader compatibility; Fabric/Quilt/Forge/NeoForge metadata parsing (raw newlines, `${file.jarVersion}`, `mandatory` vs `type`); version comparison and Fabric/Maven range matching; analyzer (duplicates, missing deps satisfied by Fabric API modules, wrong loader, known conflicts); snapshot diffing and exclusions; crash signatures (OOM, class-version → Java mapping, Fabric/Forge missing dependencies, mixin suspect via mixin config, graphics, native crash with AMD driver frame, low-confidence fallback); level.dat NBT read/rename round-trip; SLP VarInts, address parsing, offline ping; performance memory recommendations; automation templates validation and launch-action restriction; text component flattening; release-first version picking; log4j XML → text; argument splitting; extension install/enable/resolve/storage/remove, rejection of unknown permissions, executables and traversal; i18n coverage (every key used in the UI, every dynamic family, Spanish ⇄ English parity, placeholder consistency, pluralization); theme validation (all 12 built-ins valid, CSS-injection payloads rejected); UI-preference sanitization.
+
+## End-to-end checks against live services (CLI, isolated `VESPER_HOME`)
+
+| Workflow | Result |
+|---|---|
+| Version manifest | Lists releases through **26.4** (Mojang piston-meta) |
+| Fabric 1.21.1 install | 3,956 files / 879 MB downloaded and SHA-1 verified in ~30 s; 64 libraries |
+| Mojang Java runtimes | `java-runtime-delta` (21.0.13) and `java-runtime-gamma` (17.0.21) installed and probed; detection also finds the system JDK |
+| **Fabric 1.21.1 boot** | Generated command run with the managed Java: Fabric Loader 0.20.1, Mixin, LWJGL 3.3.3, sound engine, texture atlases → main menu. (Expected `401` from authlib because a placeholder token was used.) |
+| Forge 1.20.1-47.4.28 install | Official installer in headless mode, 81 libraries |
+| **Forge 1.20.1 boot** | ModLauncher, Forge mod loading, LWJGL, sound engine, block atlas → main menu |
+| NeoForge 21.1.268 install | Official installer, 92 libraries (boot not attempted) |
+| Modrinth search | Results with downloads, follows and categories |
+| Install with dependencies | `sodium-extra` → plan adds required `sodium`; both downloaded and indexed |
+| Conflict analyzer | Clean instance: no false positives (Sodium's jar-in-jar Fabric API modules recognized). Broken instance: duplicate jar, missing `sodium`, shared mixin config detected |
+| Update check | Modrinth `version_files/update` → up to date |
+| Snapshot | Created with manifest (3 files) |
+| Server List Ping | Live public server: online, latency, players, version |
+| `.mrpack` export → import | 2 mods referenced by URL/hash; re-import recreated the instance with the same loader and mods |
+
+## Desktop app (manual, screenshots)
+
+Built with `pnpm tauri build --debug --no-bundle` and opened on Home, Library, instance overview, Discover (live Modrinth results and categories), Themes (12 themes), Performance (live CPU/RAM/GPU/temperatures/disks) and Java (managed + system runtimes). Issues found this way and fixed: hero Play button stretched (CSS class collision), instance-card icon offset, never-played hero text, Btrfs subvolumes listed as separate disks, extension module loading and iframe backdrop.
+
+The sample extension (`extensions/samples/playtime-goals`) was installed and rendered on the dashboard through the sandboxed bridge (`theme.get`, `instances.list`, `storage.get`).
+
+## Not verified
+
+- **Microsoft sign-in end-to-end** — needs an approved Azure client ID; therefore launching *from the UI* (which requires an account) was not exercised. The launch pipeline itself was verified through the generated command lines above.
+- **Windows and macOS** — not run; CI workflow provided.
+- **CurseForge** (needs API key), **Modrinth publishing** (needs token), NeoForge boot, quick-play into servers, very old (pre-1.6) versions in practice.
