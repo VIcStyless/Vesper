@@ -153,7 +153,8 @@ h1 { font-size: clamp(42px, 6vw, 78px); font-weight: 850; margin: 22px 0 18px; l
   background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); transition: background .2s, border-color .2s, transform .15s; }
 .asset:hover { background: rgba(124, 92, 255, 0.2); border-color: rgba(124, 92, 255, 0.6); transform: translateY(-1px); }
 .asset.primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-color: transparent; color: #fff; }
-.asset small { color: inherit; opacity: 0.7; font-weight: 500; }
+.asset small { color: inherit; opacity: 0.7; font-weight: 500; white-space: nowrap; }
+.asset span { min-width: 0; }
 .asset.placeholder { color: var(--faint); justify-content: center; }
 .hint { color: var(--faint); font-size: 13px; margin: 10px 0 0; }
 .center { text-align: center; margin-top: 26px; }
