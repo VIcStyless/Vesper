@@ -50,6 +50,8 @@ export interface UiPrefs {
   particleDensity: ParticleDensity;
   particlesInteractive: boolean;
   fx: FxPrefs;
+  /** Theme experience: application shell, navigation and page layouts (see src/experience). */
+  experience: "studio" | "nexus" | "command" | "atelier" | "voxel" | "classic";
   onboarded: boolean;
 }
 
@@ -107,6 +109,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   particleDensity: "medium",
   particlesInteractive: true,
   fx: { spotlight: true, ripple: true, glow: true, bursts: true, pauseInGame: true },
+  experience: "studio",
   onboarded: false,
 };
 
@@ -146,6 +149,7 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
   if (r.fx && typeof r.fx === "object") {
     for (const k of Object.keys(p.fx) as (keyof FxPrefs)[]) if (typeof r.fx[k] === "boolean") p.fx[k] = r.fx[k];
   }
+  if (typeof r.experience === "string" && ["studio", "nexus", "command", "atelier", "voxel", "classic"].includes(r.experience)) p.experience = r.experience;
   if (typeof r.onboarded === "boolean") p.onboarded = r.onboarded;
   return p;
 }

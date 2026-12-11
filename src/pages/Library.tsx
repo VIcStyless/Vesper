@@ -10,6 +10,8 @@ import { duration, relativeTime } from "../lib/format";
 import { Button, Card, Empty, IconButton, LoaderBadge, PageHeader, SearchInput, Segmented, Confirm, Prompt, Modal, Badge } from "../components/ui";
 import { PlayButton } from "../components/Shell";
 import { InstanceIcon, iconColor } from "../components/InstanceIcon";
+import { useExperience } from "../experience/experiences";
+import { COLLECTIONS } from "../experience/Collections";
 
 type Sort = "lastPlayed" | "name" | "playtime" | "created";
 
@@ -20,6 +22,8 @@ export default function Library() {
   const setPrefs = useApp((s) => s.setPrefs);
   const toast = useApp((s) => s.toast);
   const running = useApp((s) => s.running);
+  const experience = useExperience();
+  const Collection = COLLECTIONS[experience.id];
   const [q, setQ] = useState("");
   const [loader, setLoader] = useState("all");
   const [show, setShow] = useState<"active" | "favorites" | "archived">("active");
@@ -97,7 +101,7 @@ export default function Library() {
           {(["none", "group", "loader", "version"] as const).map((s) => <option key={s} value={s}>{t(`library.groupBy.${s}`)}</option>)}
         </select>
         <Segmented label={t("library.show")} value={show} onChange={setShow} options={[{ id: "active", label: t("library.show.active") }, { id: "favorites", label: <Star size={14} /> }, { id: "archived", label: <Archive size={14} /> }]} />
-        <Segmented label={t("library.view")} value={prefs.libraryView} onChange={(v) => setPrefs({ libraryView: v })} options={[{ id: "grid", label: <LayoutGrid size={15} /> }, { id: "list", label: <List size={15} /> }]} />
+        {!Collection && <Segmented label={t("library.view")} value={prefs.libraryView} onChange={(v) => setPrefs({ libraryView: v })} options={[{ id: "grid", label: <LayoutGrid size={15} /> }, { id: "list", label: <List size={15} /> }]} />}
       </div>
 
       {selecting && (
@@ -122,6 +126,8 @@ export default function Library() {
       {filtered.length === 0 ? (
         <Empty icon={<LibraryIcon size={26} />} title={instances.length === 0 ? t("library.emptyTitle") : t("library.noMatches")} body={instances.length === 0 ? t("library.emptyBody") : undefined}
           action={instances.length === 0 ? <Button variant="primary" icon={<Plus size={16} />} onClick={() => useApp.getState().set({ createOpen: true })}>{t("library.new")}</Button> : undefined} />
+      ) : Collection ? (
+        <Collection groups={groups} selecting={selecting} selected={selected} onSelect={toggleSel} running={running} />
       ) : prefs.libraryView === "grid" ? (
         groups.map(([g, list]) => (
           <div key={g} className={g ? "section" : ""}>

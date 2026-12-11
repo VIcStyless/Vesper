@@ -75,7 +75,8 @@ export function Background() {
   );
 }
 
-export function TitleBar() {
+/** Window title bar. Experiences may put their navigation in the middle ([nav]). */
+export function TitleBar({ nav }: { nav?: import("react").ReactNode } = {}) {
   const t = useT();
   const set = useApp((s) => s.set);
   const notifications = useApp((s) => s.notifications);
@@ -91,7 +92,7 @@ export function TitleBar() {
         <img src="/logo.svg" alt="" />
         {APP_NAME}
       </div>
-      <div className="drag" data-tauri-drag-region />
+      {nav ?? <div className="drag" data-tauri-drag-region />}
       <button className="palette-trigger" onClick={() => set({ paletteOpen: true })} aria-label={t("palette.open")}>
         <Search size={15} />
         <span>{t("palette.placeholder")}</span>
@@ -124,7 +125,7 @@ export function TitleBar() {
   );
 }
 
-function routeMatches(route: Route, item: NavItem): boolean {
+export function routeMatches(route: Route, item: NavItem): boolean {
   if (route.name === item) return true;
   if (item === "library" && route.name === "instance") return true;
   if (item === "discover" && route.name === "project") return true;

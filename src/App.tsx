@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useApp } from "./store/app";
 import { useNav, type Route } from "./store/nav";
 import { useT } from "./i18n";
-import { Background, NotificationsDrawer, Sidebar, ThemeApplier, TitleBar, Toasts } from "./components/Shell";
+import { Background, NotificationsDrawer, ThemeApplier, Toasts } from "./components/Shell";
+import { ExperienceShell } from "./experience/Shells";
+import { useExperience, type ExperienceId } from "./experience/experiences";
 import { routeAvailable } from "./lib/edition";
 import { CommandPalette } from "./components/CommandPalette";
 import { CreateInstanceDialog, LoginDialog } from "./components/Dialogs";
@@ -33,6 +35,22 @@ const Themes = __LITE__ ? Unavailable : lazy(() => import("./pages/Themes"));
 const Extensions = __LITE__ ? Unavailable : lazy(() => import("./pages/Extensions"));
 const Accounts = lazy(() => import("./pages/Accounts"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
+
+// Each experience has its own home; the other pages are shared and styled by the experience.
+const XP_HOMES: Partial<Record<ExperienceId, ReturnType<typeof lazy>>> = __LITE__ ? {} : {
+  nexus: lazy(() => import("./experience/Homes").then((m) => ({ default: m.NexusHome }))),
+  command: lazy(() => import("./experience/Homes").then((m) => ({ default: m.CommandHome }))),
+  atelier: lazy(() => import("./experience/Homes").then((m) => ({ default: m.AtelierHome }))),
+  voxel: lazy(() => import("./experience/Homes").then((m) => ({ default: m.VoxelHome }))),
+  classic: lazy(() => import("./experience/Homes").then((m) => ({ default: m.ClassicHome }))),
+};
+
+function RoutedPage({ route }: { route: Route }) {
+  const experience = useExperience();
+  const XpHome = XP_HOMES[experience.id];
+  if (route.name === "home" && XpHome) return <XpHome key={experience.id} />;
+  return renderRoute(route);
+}
 
 function renderRoute(r: Route) {
   if (!routeAvailable(r.name)) return <Home />;
@@ -113,17 +131,11 @@ export function App() {
       <ThemeApplier />
       <Background />
       {Effects && <Suspense fallback={null}><Effects /></Suspense>}
-      <div className="app">
-        <TitleBar />
-        <div className={`app-body ${prefs.sidebarPosition === "right" ? "sidebar-right" : ""}`}>
-          <Sidebar />
-          <main className="main" id="main">
-            <Suspense fallback={<div style={{ display: "grid", placeItems: "center", flex: 1 }}><Spinner large /></div>}>
-              {renderRoute(route)}
-            </Suspense>
-          </main>
-        </div>
-      </div>
+      <ExperienceShell>
+        <Suspense fallback={<div style={{ display: "grid", placeItems: "center", flex: 1 }}><Spinner large /></div>}>
+          <RoutedPage route={route} />
+        </Suspense>
+      </ExperienceShell>
       <NotificationsDrawer />
       <CommandPalette />
       <CreateInstanceDialog />

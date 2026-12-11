@@ -179,7 +179,7 @@ function W({ title, icon, action, children }: { title: string; icon: ReactNode; 
   );
 }
 
-function WidgetBody({ type, size }: { type: WidgetType; size: WidgetSize }) {
+export function WidgetBody({ type, size }: { type: WidgetType; size: WidgetSize }) {
   const t = useT();
   if (type.startsWith("ext:")) {
     const [extId, widgetId] = type.slice(4).split("/");

@@ -9,6 +9,44 @@ import { writeText } from "../lib/clipboard";
 import { BUILTIN_THEMES } from "../theme/builtins";
 import { FONT_FAMILIES, parseTheme, type Theme, type ThemeTokens } from "../theme/schema";
 import { Button, Card, Field, IconButton, Modal, PageHeader, Segmented, Badge, Callout, Toggle } from "../components/ui";
+import { EXPERIENCE_IDS, applyExperience, previewExperience, useExperience, type ExperienceId } from "../experience/experiences";
+import { LITE } from "../lib/edition";
+
+/** A schematic of an experience's layout (navigation, content regions, status bars). */
+function ExperienceWire({ id }: { id: ExperienceId }) {
+  const cells: Record<ExperienceId, number> = { studio: 7, nexus: 7, command: 11, atelier: 6, voxel: 36, classic: 13 };
+  return <div className={`xp-wire ${id}`} aria-hidden>{Array.from({ length: cells[id] }, (_, n) => <i key={n} className={n === 1 || (id === "voxel" && n >= 27 && n < 36 && n % 2 === 0) ? "p" : ""} />)}</div>;
+}
+
+function ExperiencePicker() {
+  const t = useT();
+  const current = useExperience();
+  const preview = useApp((s) => s.previewExperience);
+  return (
+    <section className="section" style={{ marginTop: 0 }}>
+      <h2 className="section-title">{t("xp.title")}</h2>
+      <p className="small muted" style={{ margin: "-4px 0 12px" }}>{t("xp.subtitle")}</p>
+      <div className="xp-cards">
+        {EXPERIENCE_IDS.map((id) => {
+          const isCurrent = current.id === id && !preview;
+          return (
+            <div key={id} className={`xp-card ${isCurrent ? "current" : ""}`}>
+              <ExperienceWire id={id} />
+              <div className="xp-body">
+                <div className="row"><strong className="grow">{t(`xp.${id}.name`)}</strong>{isCurrent && <Badge tone="primary"><Check size={11} /> {t("themes.active")}</Badge>}</div>
+                <div className="small muted">{t(`xp.${id}.desc`)}</div>
+                <div className="row" style={{ marginTop: "auto", paddingTop: 8, gap: 6 }}>
+                  <Button size="sm" variant="primary" disabled={isCurrent} onClick={() => applyExperience(id)}>{t("xp.apply")}</Button>
+                  <Button size="sm" icon={<Eye size={14} />} disabled={isCurrent || preview === id} onClick={() => previewExperience(id)}>{t("xp.try")}</Button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 export function encodeShare(theme: Theme): string {
   const json = JSON.stringify(theme);
@@ -83,6 +121,8 @@ export default function Themes({ edit }: { edit?: string }) {
         <Button icon={<Share2 size={15} />} onClick={() => setShareImport(true)}>{t("themes.fromCode")}</Button>
         <Button variant="primary" icon={<Plus size={15} />} onClick={startNew}>{t("themes.create")}</Button>
       </>} />
+      {!LITE && <ExperiencePicker />}
+      <h2 className="section-title">{t("xp.palettes")}</h2>
       <div className="grid auto">
         {all.map((th) => {
           const isUser = !BUILTIN_THEMES.some((b) => b.id === th.id);
@@ -91,7 +131,7 @@ export default function Themes({ edit }: { edit?: string }) {
             <Card key={th.id} pad={false} className="theme-card" style={active ? { outline: "2px solid var(--primary)" } : undefined}>
               <ThemePreview theme={th} />
               <div style={{ padding: 12 }}>
-                <div className="row"><strong className="grow ellipsis">{th.name}</strong>{active && <Badge tone="primary"><Check size={11} /> {t("themes.active")}</Badge>}{isUser && <Badge>{t("themes.custom")}</Badge>}</div>
+                <div className="row"><strong className="grow ellipsis">{th.name}</strong>{active && <Badge tone="primary"><Check size={11} /> {t("themes.active")}</Badge>}{isUser && <Badge>{t("themes.custom")}</Badge>}{th.experience && <Badge>{t(`xp.${th.experience}.name`)}</Badge>}</div>
                 <div className="tiny faint clamp-2">{th.description || (th.author ? t("themes.by", { author: th.author }) : "")}</div>
                 <div className="row" style={{ marginTop: 10, gap: 4 }}>
                   <Button size="sm" variant={active ? "default" : "primary"} disabled={active} onClick={() => setPrefs({ themeId: th.id })}>{t("common.apply")}</Button>
@@ -203,6 +243,10 @@ function ThemeEditor({ initial, onClose }: { initial: Theme; onClose: () => void
             <div className="row"><span className="small" style={{ width: 160 }}>{t("themes.token.shadow")}</span><Segmented label={t("themes.token.shadow")} value={th.tokens.shadow} onChange={(v) => tok("shadow", v)} options={(["none", "soft", "medium", "strong"] as const).map((s) => ({ id: s, label: t(`themes.shadow.${s}`) }))} /></div>
           </Group>
           <Group title={t("themes.group.typography")}>
+            {!LITE && <div className="row"><span className="small" style={{ width: 160 }}>{t("xp.themeExperience")}</span><select className="select" value={th.experience ?? ""} onChange={(e) => { const v = e.target.value as ExperienceId | ""; const next = { ...th }; if (v) next.experience = v; else delete next.experience; setTh(next); }}>
+              <option value="">{t("xp.anyExperience")}</option>
+              {EXPERIENCE_IDS.map((id) => <option key={id} value={id}>{t(`xp.${id}.name`)}</option>)}
+            </select></div>}
             <div className="row"><span className="small" style={{ width: 160 }}>{t("themes.token.fontFamily")}</span><select className="select" value={th.tokens.fontFamily} onChange={(e) => tok("fontFamily", e.target.value as ThemeTokens["fontFamily"])}>{FONT_FAMILIES.map((f) => <option key={f} value={f}>{t(`themes.font.${f}`)}</option>)}</select></div>
             <div className="row"><span className="small" style={{ width: 160 }}>{t("themes.token.fontSize")}</span><input type="range" min={12} max={18} value={th.tokens.fontSize} onChange={(e) => tok("fontSize", Number(e.target.value))} /><span className="small" style={{ width: 40 }}>{th.tokens.fontSize}px</span></div>
             <div className="row"><span className="small" style={{ width: 160 }}>{t("themes.token.density")}</span><Segmented label={t("themes.token.density")} value={th.tokens.density} onChange={(v) => tok("density", v)} options={(["compact", "comfortable", "spacious"] as const).map((s) => ({ id: s, label: t(`themes.density.${s}`) }))} /></div>

@@ -25,6 +25,8 @@ interface AppState {
   toasts: Toast[];
   userThemes: Theme[];
   previewTheme: Theme | null;
+  /** An experience being tried out from the Themes page (not saved). */
+  previewExperience: import("../experience/experiences").ExperienceId | null;
   prefs: UiPrefs;
   extensions: T.ExtInstalled[];
   launcherUpdate: T.LauncherUpdate | null;
@@ -64,6 +66,7 @@ export const useApp = create<AppState>((set, get) => ({
   toasts: [],
   userThemes: [],
   previewTheme: null,
+  previewExperience: null,
   prefs: DEFAULT_PREFS,
   extensions: [],
   launcherUpdate: null,

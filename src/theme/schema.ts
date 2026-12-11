@@ -71,6 +71,8 @@ export const themeSchema = z.object({
   mode: z.enum(["dark", "light"]),
   tokens: tokensSchema,
   background: backgroundSchema.default({ type: "none", value: "", dim: 0.5, blur: 0 }),
+  /** Optional: the experience (shell, navigation, page layouts) this theme was designed for. */
+  experience: z.enum(["studio", "nexus", "command", "atelier", "voxel", "classic"]).optional(),
 });
 
 export type Theme = z.infer<typeof themeSchema>;

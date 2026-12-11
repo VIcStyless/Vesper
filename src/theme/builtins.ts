@@ -12,9 +12,48 @@ const darkBase: ThemeTokens = {
   gradient: { enabled: true, from: "rgba(124,92,255,0.16)", to: "rgba(61,139,255,0)", angle: 160 }, iconStyle: "outline",
 };
 
-function theme(id: string, name: string, description: string, mode: "dark" | "light", tokens: Partial<ThemeTokens>, background: Theme["background"] = { type: "none", value: "", dim: 0.5, blur: 0 }): Theme {
-  return { schema: "vesper-theme/1", id, name, author: "Vesper", version: "1.0.0", description, mode, tokens: { ...darkBase, ...tokens }, background };
+function theme(id: string, name: string, description: string, mode: "dark" | "light", tokens: Partial<ThemeTokens>, background: Theme["background"] = { type: "none", value: "", dim: 0.5, blur: 0 }, experience?: Theme["experience"]): Theme {
+  return { schema: "vesper-theme/1", id, name, author: "Vesper", version: "1.0.0", description, mode, tokens: { ...darkBase, ...tokens }, background, ...(experience ? { experience } : {}) };
 }
+
+const none: Theme["background"] = { type: "none", value: "", dim: 0.5, blur: 0 };
+
+/** Signature themes of the experiences (src/experience): each carries its own layout. */
+export const EXPERIENCE_THEMES: Theme[] = [
+  theme("nexus", "Nexus", "A gaming library: big artwork, shelves of instances and an immersive hero.", "dark", {
+    bg: "#07080d", bgElevated: "#0d0f17", surface: "#121522", surfaceHover: "#1a1e30", cardBg: "#10131f", sidebarBg: "#090a11", titlebarBg: "#07080d",
+    inputBg: "#0b0d16", primary: "#6d7dff", secondary: "#38bdf8", accent: "#fbbf24", playFrom: "#5b6cff", playTo: "#22d3ee",
+    radius: 18, buttonRadius: 12, fontFamily: "inter", shadow: "strong",
+    gradient: { enabled: true, from: "rgba(91,108,255,0.18)", to: "rgba(7,8,13,0)", angle: 180 },
+  }, none, "nexus"),
+  theme("command", "Command", "A control center: dense panels, live system data and an icon rail.", "dark", {
+    bg: "#0a0d10", bgElevated: "#0e1216", surface: "#11161b", surfaceHover: "#18202a", border: "rgba(120,200,255,0.12)", cardBg: "#0f1419", sidebarBg: "#080b0e",
+    titlebarBg: "#080b0e", inputBg: "#0b1014", text: "#d7e6f0", textMuted: "#8ea4b4", textFaint: "#5a6f7e",
+    primary: "#2dd4bf", primaryText: "#04110f", secondary: "#38bdf8", accent: "#f59e0b", playFrom: "#14b8a6", playTo: "#0ea5e9",
+    radius: 6, buttonRadius: 4, fontFamily: "jetbrains", fontSize: 13, density: "compact", shadow: "none", animationSpeed: 0.6,
+    gradient: { enabled: false, from: "#000000", to: "#000000", angle: 180 },
+  }, none, "command"),
+  theme("atelier", "Atelier", "Editorial and calm: serif type, generous space, almost no chrome.", "light", {
+    bg: "#f6f3ee", bgElevated: "#fbf9f5", surface: "#ffffff", surfaceHover: "#f0ebe3", border: "rgba(40,30,20,0.09)", text: "#1f1b16",
+    textMuted: "#6b6258", textFaint: "#a1978b", primary: "#1f1b16", primaryText: "#f6f3ee", secondary: "#8a5a2b", accent: "#b4532a",
+    success: "#2f7d55", warning: "#b7791f", danger: "#b4342a", sidebarBg: "#f6f3ee", sidebarText: "#3c342b", titlebarBg: "#f6f3ee",
+    cardBg: "#fffdf9", inputBg: "#ffffff", playFrom: "#1f1b16", playTo: "#3c342b", radius: 4, buttonRadius: 28, fontFamily: "serif",
+    fontSize: 15, density: "spacious", shadow: "none", blur: 0, gradient: { enabled: false, from: "#000000", to: "#000000", angle: 180 },
+  }, none, "atelier"),
+  theme("voxel", "Voxel", "Block by block: square surfaces, inventory slots and a hotbar to get around.", "dark", {
+    bg: "#1b1a17", bgElevated: "#24221e", surface: "#2c2a25", surfaceHover: "#38352f", border: "#0e0d0b", text: "#f2efe6", textMuted: "#c2bcac",
+    textFaint: "#8c8576", primary: "#5fa73a", primaryText: "#0d1a07", secondary: "#4aa3d8", accent: "#f2c94c", success: "#5fa73a", warning: "#e0a030",
+    danger: "#d9483b", sidebarBg: "#24221e", sidebarText: "#e6e1d3", titlebarBg: "#171613", cardBg: "#2c2a25", inputBg: "#1f1d1a",
+    playFrom: "#5fa73a", playTo: "#3f8a27", radius: 0, buttonRadius: 0, fontFamily: "jetbrains", shadow: "strong", blur: 0, animationSpeed: 0.5,
+    gradient: { enabled: false, from: "#000000", to: "#000000", angle: 180 },
+  }, none, "voxel"),
+  theme("classic-launcher", "Classic", "Compact and fast: dense lists, small type and no animation.", "dark", {
+    bg: "#1e1f22", bgElevated: "#232428", surface: "#2b2d31", surfaceHover: "#35373c", border: "rgba(255,255,255,0.07)", cardBg: "#2b2d31",
+    sidebarBg: "#232428", titlebarBg: "#1e1f22", inputBg: "#1e1f22", primary: "#5b8def", secondary: "#5b8def", accent: "#e6b450",
+    playFrom: "#3ba55d", playTo: "#2d8049", radius: 4, buttonRadius: 4, fontSize: 13, density: "compact", shadow: "none",
+    animationSpeed: 0, blur: 0, gradient: { enabled: false, from: "#000000", to: "#000000", angle: 180 },
+  }, none, "classic"),
+];
 
 export const BUILTIN_THEMES: Theme[] = [
   theme("midnight", "Midnight", "Premium dark with a violet glow.", "dark", {}),
@@ -79,6 +118,7 @@ export const BUILTIN_THEMES: Theme[] = [
     primary: "#c62f3a", secondary: "#ff8a1f", accent: "#4fd1c5", sidebarBg: "#18080c", cardBg: "#220c11", inputBg: "#19080c", playFrom: "#8e1f2c", playTo: "#ff8a1f",
     gradient: { enabled: true, from: "rgba(198,47,58,0.22)", to: "rgba(255,138,31,0.06)", angle: 160 },
   }),
+  ...EXPERIENCE_THEMES,
 ];
 
 export const DEFAULT_THEME_ID = "midnight";
