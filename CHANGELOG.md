@@ -2,7 +2,9 @@
 
 All notable changes to Vesper are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-11
+
+> Vesper updates to 0.3.0 in one click. Vesper Lite is new: download it once from the website, and from then on it updates itself too.
 
 ### Added
 
