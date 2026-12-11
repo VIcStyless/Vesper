@@ -55,8 +55,8 @@ function AccountCard({ a, onRemove }: { a: Account; onRemove: () => void }) {
       <div className="row" style={{ alignItems: "flex-start" }}>
         <img className="thumb lg" src={accountAvatar(a, "body", 128)} alt="" referrerPolicy="no-referrer" style={{ objectFit: "contain", background: "var(--input-bg)" }} />
         <div className="grow">
-          <div className="row"><strong className="ellipsis">{a.name}</strong>{a.active && <Badge tone="primary">{t("accounts.active")}</Badge>}</div>
-          <div className="row wrap" style={{ gap: 4, marginTop: 4 }}><AccountBadge account={a} /></div>
+          <strong className="ellipsis" style={{ display: "block" }} title={a.name}>{a.name}</strong>
+          <div className="row wrap" style={{ gap: 4, marginTop: 4 }}><AccountBadge account={a} />{a.active && <Badge tone="primary">{t("accounts.active")}</Badge>}</div>
           <div className="tiny faint mono selectable" style={{ marginTop: 4 }}>{a.uuid}</div>
           <div className="tiny faint">{t("accounts.lastUsed", { when: relativeTime(a.lastUsed) })}</div>
         </div>
