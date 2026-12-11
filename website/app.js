@@ -38,6 +38,7 @@
     "q3": "¿Por qué aún no puedo iniciar sesión?", "a3": "Microsoft exige que cada launcher use un ID de aplicación aprobado para Minecraft, y el de Vesper está pendiente. Vesper nunca ofrecerá cuentas «no premium» ni se saltará la comprobación de propiedad.",
     "q4": "¿Funcionarán mis mods y mundos?", "a4": "Importa instancias de Prism Launcher, MultiMC, el launcher oficial y CurseForge, o modpacks en .mrpack/zip. Los archivos se copian, así que tu otro launcher no se toca.",
     "q5": "¿Qué versiones de Minecraft admite?", "a5": "Todas las versiones de Java Edition de la lista oficial de Mojang (versiones, snapshots e históricas), con el Java adecuado descargado automáticamente.",
+    "q7": "¿Cómo funcionan las actualizaciones?", "a7": "Cuando sale una versión nueva, Vesper muestra un botón Actualizar. Con un clic descarga el paquete de tu sistema, comprueba su firma con la clave incluida en la app, lo instala y reinicia Vesper. Nada se instala sin tu clic, y espera a que cierres Minecraft. Vesper 0.1.0 es anterior al actualizador, así que desde esa versión hay que descargar una vez.",
     "q6": "¿Dónde se guardan mis datos?", "a6": "En tu carpeta de datos de usuario, separada de la app, así que actualizar o reinstalar nunca toca tus instancias. La base de datos se copia a diario.",
     "credits.title": "Hecho por VicStyles",
     "credits.bio": "Vesper está creado y diseñado por VicStyles, estudiante y desarrollador de España apasionado por Linux, los PCs y crear cosas. Sígueme:",

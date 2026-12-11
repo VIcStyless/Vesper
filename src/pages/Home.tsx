@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { UpdateAction } from "../components/AppUpdate";
 import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, useSortable, rectSortingStrategy, arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -413,7 +414,7 @@ function LauncherWidget() {
   return (
     <W title={t("widget.launcher")} icon={<Rocket size={16} />} action={<Button size="sm" variant="ghost" onClick={() => go({ name: "settings", section: "about" })}>{t("common.details")}</Button>}>
       <div className="stat"><span className="value">v{info?.version}</span><span className="label">{t("home.installedVersion")}</span></div>
-      {update?.newer ? <Badge tone="success">{t("about.available", { version: update.latest ?? "" })}</Badge>
+      {update?.newer ? <div className="col" style={{ gap: 8 }}><Badge tone="success">{t("about.available", { version: update.latest ?? "" })}</Badge><UpdateAction compact /></div>
         : <div className="tiny faint">{update?.latest ? t("about.currentLatest", { version: update.latest }) : t("about.neverChecked")}</div>}
     </W>
   );

@@ -186,6 +186,8 @@ export const api = {
 
   launcherUpdateCheck: () => call<T.LauncherUpdate>("launcher_update_check"),
   launcherUpdateCached: () => call<T.LauncherUpdate | null>("launcher_update_cached"),
+  appUpdatePrepare: () => call<T.UpdateReadiness>("app_update_prepare"),
+  appUpdateInstall: () => call<void>("app_update_install"),
   importersDetect: () => call<T.ExternalInstance[]>("importers_detect"),
   importersDetectFolder: (path: string) => call<T.ExternalInstance[]>("importers_detect_folder", { path }),
   importersImport: (instance: T.ExternalInstance, includeWorlds: boolean) => call<T.Instance>("importers_import", { instance, includeWorlds }),

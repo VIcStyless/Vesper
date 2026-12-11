@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 pub const REPOSITORY: &str = "VIcStyless/Vesper";
 pub const WEBSITE: &str = "https://vicstyless.github.io/Vesper/";
 const AUTO_INTERVAL_SECS: i64 = 6 * 3600;
+/// Written by scripts/release/lib.mjs between the release notes and the download instructions.
+const NOTES_END: &str = "<!-- vesper:notes-end -->";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -82,7 +84,7 @@ pub async fn check(core: &Core) -> Result<LauncherUpdate> {
         out.newer = is_newer(&rel.tag_name, crate::VERSION);
         out.latest = Some(rel.tag_name.trim_start_matches(['v', 'V']).to_string());
         out.url = if rel.html_url.starts_with("https://github.com/") { rel.html_url } else { WEBSITE.into() };
-        out.notes = rel.body.unwrap_or_default().chars().take(4000).collect();
+        out.notes = release_notes(rel.body.as_deref().unwrap_or_default());
         out.published_at = rel.published_at;
         out.assets = rel
             .assets
@@ -93,6 +95,11 @@ pub async fn check(core: &Core) -> Result<LauncherUpdate> {
     }
     save(core, &out);
     Ok(out)
+}
+
+/// The part of a release body written for users: download instructions follow the marker.
+fn release_notes(body: &str) -> String {
+    body.split(NOTES_END).next().unwrap_or_default().trim().chars().take(4000).collect()
 }
 
 fn save(core: &Core, u: &LauncherUpdate) {
@@ -110,6 +117,14 @@ pub fn cached(core: &Core) -> Option<LauncherUpdate> {
     Some(u)
 }
 
+/// After an update, mark the "new version available" notifications as read: they are done.
+pub fn settle_installed(core: &Core) {
+    let notified = core.db.kv_get("launcher-update-notified").ok().flatten();
+    if notified.is_some_and(|v| !is_newer(&v, crate::VERSION)) {
+        let _ = core.db.with(|c| c.execute("UPDATE notifications SET read=1 WHERE kind='update' AND link='about' AND read=0", []));
+    }
+}
+
 /// Periodic automatic check; notifies once per new version.
 pub async fn auto_check(core: &Core) {
     if !core.settings().check_launcher_updates {
@@ -124,13 +139,35 @@ pub async fn auto_check(core: &Core) {
         && core.db.kv_get("launcher-update-notified").ok().flatten().as_deref() != Some(latest.as_str())
     {
         let _ = core.db.kv_set("launcher-update-notified", latest);
-        crate::notify::push(core, "update", "info", &format!("Vesper {latest} is available"), "Open Settings → About to download it.", Some("about".into()));
+        crate::notify::push(core, "update", "info", &format!("Vesper {latest} is available"), "Open Settings → About to update.", Some("about".into()));
     }
+}
+
+/// Environment changes for relaunching an updated AppImage: variables pointing into the
+/// current mount (`$APPDIR`) lose those entries and are removed when nothing else is left,
+/// and the runtime's own variables are dropped (the new runtime sets them again).
+pub fn appimage_relaunch_env(vars: impl Iterator<Item = (std::ffi::OsString, std::ffi::OsString)>) -> Vec<(std::ffi::OsString, Option<String>)> {
+    let vars: Vec<_> = vars.collect();
+    let Some(appdir) = vars.iter().find(|(k, _)| k == "APPDIR").map(|(_, v)| v.to_string_lossy().to_string()).filter(|d| d.len() > 1) else {
+        return vec![];
+    };
+    let mut out = vec![];
+    for (key, value) in &vars {
+        let value = value.to_string_lossy();
+        if matches!(key.to_str(), Some("APPDIR" | "APPIMAGE" | "ARGV0" | "OWD")) {
+            out.push((key.clone(), None));
+        } else if value.contains(appdir.as_str()) {
+            let kept: Vec<&str> = value.split(':').filter(|p| !p.is_empty() && !p.starts_with(appdir.as_str())).collect();
+            out.push((key.clone(), (!kept.is_empty()).then(|| kept.join(":"))));
+        }
+    }
+    out
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::ffi::OsString;
     #[test]
     fn version_comparison() {
         assert!(is_newer("v0.2.0", "0.1.0"));
@@ -138,5 +175,40 @@ mod tests {
         assert!(!is_newer("v0.1.0", "0.1.0"));
         assert!(!is_newer("0.1.0", "0.2.0"));
         assert!(is_newer("1.0.0", "1.0.0-beta"));
+    }
+
+    #[test]
+    fn notes_stop_at_the_marker() {
+        let body = "### Added\n- Updates\n\n<!-- vesper:notes-end -->\n\n---\nDownload below";
+        assert_eq!(release_notes(body), "### Added\n- Updates");
+        assert_eq!(release_notes("Plain notes"), "Plain notes");
+    }
+
+    #[test]
+    fn strips_the_old_mount_from_the_environment() {
+        let vars = [
+            ("APPDIR", "/tmp/.mount_Vesper1"),
+            ("PATH", "/tmp/.mount_Vesper1/usr/bin:/usr/local/bin:/usr/bin"),
+            ("GSETTINGS_SCHEMA_DIR", "/tmp/.mount_Vesper1/usr/share/glib-2.0/schemas/:"),
+            ("PWD", "/tmp/.mount_Vesper1/usr"),
+            ("HOME", "/home/me"),
+            ("OWD", "/home/me/Downloads"),
+        ]
+        .map(|(k, v)| (OsString::from(k), OsString::from(v)));
+        let mut out = appimage_relaunch_env(vars.into_iter());
+        out.sort();
+        let get = |k: &str| out.iter().find(|(key, _)| key == k).map(|(_, v)| v.clone());
+        assert_eq!(get("PATH"), Some(Some("/usr/local/bin:/usr/bin".into())));
+        assert_eq!(get("GSETTINGS_SCHEMA_DIR"), Some(None));
+        assert_eq!(get("PWD"), Some(None));
+        assert_eq!(get("APPDIR"), Some(None));
+        assert_eq!(get("OWD"), Some(None));
+        assert_eq!(get("HOME"), None, "untouched variables are inherited as they are");
+    }
+
+    #[test]
+    fn nothing_to_clean_outside_an_appimage() {
+        let vars = [("PATH", "/usr/bin")].map(|(k, v)| (OsString::from(k), OsString::from(v)));
+        assert!(appimage_relaunch_env(vars.into_iter()).is_empty());
     }
 }

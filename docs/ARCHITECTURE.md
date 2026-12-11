@@ -42,7 +42,7 @@ public/community     Bundled theme gallery index
 | `extensions`, `tools`, `news`, `notify` | Extension packages; built-in tools; Mojang news; notification center |
 | `importers` | Import from Prism Launcher / MultiMC folders, the official launcher's `launcher_profiles.json` and CurseForge `minecraftinstance.json` (copy-only, source untouched) |
 | `shortcuts` | Desktop shortcuts that run `vesper --launch=<id>` (.desktop on Linux, .lnk on Windows, .command on macOS) |
-| `updates` | Launcher update checks against GitHub Releases (opt-out, cached, at most every 6 h) |
+| `updates` | Launcher update checks against GitHub Releases (opt-out, cached, at most every 6 h) and the release notes shown before updating |
 
 ## Data directory
 
@@ -67,6 +67,7 @@ logs/                Launcher logs (daily rotation)
 - `vesperext://` serves files of **enabled** extensions only, with a restrictive CSP (`connect-src 'none'`).
 - The asset protocol is scoped at runtime to the themes and instances folders (wallpapers and screenshots).
 - `--page=<name>`, `--instance=<id>` and `--launch=<id>` support deep links and desktop shortcuts; a single-instance guard forwards them to an already running window.
+- `updater.rs` — one-click self-update through `tauri-plugin-updater`: it works out how this copy was installed (AppImage, deb, rpm, NSIS, MSI, macOS app) and refuses anything else, so a development or package-manager build is never overwritten; downloads with progress on `vesper://app-update`; waits for games and downloads to finish; restarts through the normal exit path. The webview gets no updater permissions: it can only call these two commands. Release flow and key handling: [RELEASING.md](RELEASING.md).
 
 ## Frontend (`src`)
 
@@ -79,4 +80,5 @@ logs/                Launcher logs (daily rotation)
 
 - **Accounts**: official Microsoft flow only; ownership verified; tokens never leave the backend, never logged (game output is redacted), stored in the OS keychain.
 - **Files**: every path from archives, manifests, IPC or extensions goes through `sanitize_relative`/`safe_join`; downloads are verified; `.mrpack` downloads are restricted to the spec's allowed hosts; loader installers are the only executables run (by design of Forge/NeoForge) and are fetched from their official mavens with SHA-1 verification.
+- **Updates**: packages are minisign-signed in CI with a key held in a GitHub environment that only `v*` tags can use; the app accepts a package only if it verifies against the public key compiled into it **and** the signature names the announced version (`requireSignedVersion`), which blocks replaying an older signed package. The release workflow re-verifies every package before publishing `latest.json`.
 - **Renderer**: strict CSP; third-party HTML (descriptions, patch notes) sanitized with DOMPurify; themes are validated data; extensions are sandboxed iframes with a permission-checked message bridge and a rate limit.

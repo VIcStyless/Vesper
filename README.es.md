@@ -25,7 +25,7 @@
 - 🩺 **Fallos explicados**: qué ocurrió, la causa probable, el mod sospechoso, la confianza del diagnóstico y cómo arreglarlo.
 - 🛟 **Snapshots**: guarda el estado completo de una instancia, compáralos, **recupera un mod o una configuración borrada** o restaura todo.
 - 🎨 **Hazlo tuyo**: 12 temas, editor de temas en directo, fondos animados o tus capturas como fondo, panel de widgets arrastrables, atajos y **paleta de comandos** (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
-- ⚡ **Rápido y privado**: núcleo nativo en Rust, sin telemetría, tokens en el **llavero del sistema** e importación desde **Prism, MultiMC, el launcher oficial y CurseForge**.
+- ⚡ **Rápido y privado**: núcleo nativo en Rust, sin telemetría, tokens en el **llavero del sistema**, importación desde **Prism, MultiMC, el launcher oficial y CurseForge** y **actualizaciones firmadas con un clic**.
 
 ## ⬇️ Descarga
 
@@ -36,6 +36,8 @@ Desde la **[página web](https://vicstyless.github.io/Vesper/)** o la **[página
 | **Windows 10/11** | `.msi` o `-setup.exe` | Aún sin firma de código: en SmartScreen pulsa **Más información → Ejecutar de todas formas**. |
 | **macOS** (Intel y Apple Silicon) | `.dmg` | Sin firmar: la primera vez, clic derecho en la app → **Abrir**. |
 | **Linux** | `.AppImage`, `.deb`, `.rpm` | AppImage: `chmod +x Vesper_*.AppImage` y ejecútalo. Probado en CachyOS/Arch. |
+
+**Las actualizaciones son de un clic.** Cuando sale una versión nueva, Vesper muestra un botón **Actualizar** (barra de título, *Ajustes → Acerca de* y el panel de inicio). Descarga el paquete de tu sistema, comprueba su firma con la clave incluida en la app, lo instala y se reinicia. Nada se instala sin que pulses el botón, y la actualización espera a que cierres Minecraft. *(Vesper 0.1.0 es anterior al actualizador: descarga la 0.2.0 o posterior a mano una vez.)*
 
 > [!IMPORTANT]
 > **Versión preliminar.** Microsoft solo permite iniciar sesión en Minecraft a aplicaciones aprobadas, y la de Vesper está pendiente de aprobación. Mientras tanto puedes instalar versiones, mods y modpacks, gestionar mundos y servidores y usar todas las herramientas, pero **para jugar hace falta un ID de aplicación aprobado** (los desarrolladores pueden poner el suyo en *Ajustes → Cuentas*).

@@ -53,6 +53,7 @@ export function CommandPalette() {
       ["cleanup", t("palette.action.cleanup"), <Wrench size={16} />, nav({ name: "tools", tool: "cleanup" })],
       ["add-server", t("palette.action.addServer"), <Server size={16} />, nav({ name: "servers" })],
       ["accounts", t("palette.action.addAccount"), <Settings size={16} />, () => { close(); set({ loginOpen: true }); }],
+      ["update upgrade version", t("palette.action.updateVesper"), <Download size={16} />, nav({ name: "settings", section: "about" })],
     ];
     for (const [id, label, icon, run] of actions) out.push({ id, group: t("palette.group.actions"), label, keywords: `${label} ${id}`, icon, run });
     for (const i of instances) {

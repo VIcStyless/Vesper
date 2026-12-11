@@ -1,19 +1,60 @@
 name: Release
 
+# Push a tag like v1.2.3 (see docs/RELEASING.md). The builds go to a draft release; the
+# publish job checks every updater package against the app's public key and only then
+# writes latest.json and makes the release public, so the in-app updater never sees a
+# half-finished release.
 on:
   push:
     tags: ["v*"]
+  # To re-run by hand, pick the tag under "Use workflow from".
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Tag to build (e.g. v0.1.0)"
-        required: true
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  prepare:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check versions and changelog
+        run: node scripts/release/prepare.mjs "$GITHUB_REF_NAME" release-body.md
+
+      - name: Create or reuse the draft release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | \"\(.id) \(.draft)\"" | head -n1)
+          if [ -n "$existing" ]; then
+            read -r id draft <<< "$existing"
+            if [ "$draft" != "true" ]; then
+              echo "::error::$GITHUB_REF_NAME is already published"
+              exit 1
+            fi
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F "body=@release-body.md" > /dev/null
+          else
+            id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f "tag_name=$GITHUB_REF_NAME" -f "name=Vesper $GITHUB_REF_NAME" -F "body=@release-body.md" -F draft=true -F prerelease=false --jq .id)
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: prepare
+    # Holds the updater signing key; only v* tags may use it.
+    environment: release
     strategy:
       fail-fast: false
       matrix:
@@ -27,8 +68,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Linux dependencies
         if: runner.os == 'Linux'
@@ -53,17 +92,28 @@ jobs:
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Optional: bake an approved Microsoft client ID into release builds (Settings → Secrets).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Optional: bake an approved Microsoft client ID into release builds.
           VESPER_MSA_CLIENT_ID: ${{ secrets.VESPER_MSA_CLIENT_ID }}
         with:
-          tagName: ${{ github.event.inputs.tag || github.ref_name }}
-          releaseName: "Vesper ${{ github.event.inputs.tag || github.ref_name }}"
-          releaseBody: |
-            Download for your platform below, or visit the website: https://vicstyless.github.io/Vesper/
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          # latest.json is written by the publish job once every platform is in.
+          uploadUpdaterJson: false
+          retryAttempts: 1
+          args: ${{ matrix.args }} --config src-tauri/tauri.release.conf.json
 
-            **Windows:** `.msi` or `-setup.exe` · **macOS (Intel & Apple Silicon):** `.dmg` · **Linux:** `.AppImage`, `.deb`, `.rpm`
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
 
-            Builds are not code-signed yet: Windows SmartScreen may ask you to confirm (More info → Run anyway); on macOS, right-click the app → Open the first time.
-          releaseDraft: false
-          prerelease: false
-          args: ${{ matrix.args }}
+      - name: Verify updates, write latest.json and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+        run: node scripts/release/publish.mjs "$GITHUB_REPOSITORY" "$RELEASE_ID"

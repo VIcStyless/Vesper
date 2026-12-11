@@ -24,10 +24,15 @@ pub struct AppInfo {
     modrinth_token_set: bool,
     msa_configured: bool,
     platform_os: String,
+    /// How this copy was installed (appimage, deb, rpm, nsis, msi, app), if it can update itself.
+    installer: Option<&'static str>,
+    /// Why it can't update itself, if it can't.
+    self_update_blocked: Option<&'static str>,
 }
 
 #[tauri::command]
-fn app_info(core: S) -> R<AppInfo> {
+fn app_info(app: tauri::AppHandle, core: S) -> R<AppInfo> {
+    let (installer, self_update_blocked) = crate::updater::describe(&app);
     Ok(AppInfo {
         version: VERSION.into(),
         data_dir: core.paths.root.to_string_lossy().into(),
@@ -39,6 +44,8 @@ fn app_info(core: S) -> R<AppInfo> {
         modrinth_token_set: core.secrets.get(modpack::MODRINTH_TOKEN_KEY)?.is_some(),
         msa_configured: !core.settings().msa_client_id.is_empty(),
         platform_os: core.platform.os.into(),
+        installer,
+        self_update_blocked,
     })
 }
 
@@ -1084,7 +1091,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         cleanup_scan, cleanup_run, organize_screenshots, screenshots, screenshot_delete, files_list, file_read, file_write, uuid_lookup,
         pack_validate, pack_textures, pack_image, instance_content_path, version_compare, size_report, read_json_file, write_text_export,
         user_themes, user_theme_save, user_theme_delete, theme_import_background, community_index, community_fetch,
-        launcher_update_check, launcher_update_cached, importers_detect, importers_detect_folder, importers_import, shortcut_create, instance_set_icon_image,
+        launcher_update_check, launcher_update_cached, crate::updater::app_update_prepare, crate::updater::app_update_install, importers_detect, importers_detect_folder, importers_import, shortcut_create, instance_set_icon_image,
         extensions_list, extension_permissions, extension_install, extension_remove, extension_set_enabled, extension_storage_get, extension_storage_set
     ]
 }

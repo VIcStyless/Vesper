@@ -7,6 +7,7 @@ import { parseTheme, type Theme } from "../theme/schema";
 import { DEFAULT_PREFS, sanitizePrefs, type UiPrefs } from "./prefs";
 import { useLang, t } from "../i18n";
 import { useNav, type Route } from "./nav";
+import { listenForUpdateProgress } from "./update";
 
 export interface Toast { id: number; level: "info" | "success" | "warning" | "error"; title: string; body?: string; action?: { label: string; run: () => void } }
 export interface RunState { state: string; startedAt: number; pid: number | null; exitCode?: number | null; crashId?: string | null }
@@ -97,6 +98,7 @@ export const useApp = create<AppState>((set, get) => ({
     // Command-line navigation / quick-launch (desktop shortcuts); later launches arrive as deep links.
     handleArgs(await api.startupArgs().catch(() => null));
     await listen<StartArgs>("vesper://deeplink", ({ payload }) => handleArgs(payload));
+    listenForUpdateProgress();
     void api.launcherUpdateCached().then((u) => set({ launcherUpdate: u })).catch(() => undefined);
   },
 

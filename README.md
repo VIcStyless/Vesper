@@ -65,7 +65,7 @@ Save the full state of an instance, compare snapshots, **recover a single delete
 <td valign="top">
 
 ### ⚡ Fast & private
-A native Rust core with a lightweight UI. No account needed to browse, no telemetry, tokens kept in your **system keychain**, and an import tool to bring your instances from **Prism, MultiMC, the official launcher and CurseForge**.
+A native Rust core with a lightweight UI. No account needed to browse, no telemetry, tokens kept in your **system keychain**, an import tool to bring your instances from **Prism, MultiMC, the official launcher and CurseForge**, and **signed one-click updates**.
 
 </td>
 </tr>
@@ -140,6 +140,8 @@ Get the latest version from the **[website](https://vicstyless.github.io/Vesper/
 | **macOS** (Intel & Apple Silicon) | `.dmg` | Unsigned: the first time, right-click the app → **Open**. |
 | **Linux** | `.AppImage`, `.deb`, `.rpm` | AppImage: `chmod +x Vesper_*.AppImage` and run. Tested on CachyOS/Arch. |
 
+**Updates are one click.** When a new version is out, Vesper shows an **Update** button (title bar, *Settings → About* and the dashboard). It downloads the package for your system, checks its signature against the key built into the app, installs it and restarts. Nothing is installed without you pressing the button, and updates wait until Minecraft is closed. *(Vesper 0.1.0 predates the updater: download 0.2.0 or later once by hand.)*
+
 > [!IMPORTANT]
 > **Early preview.** Microsoft only lets approved applications sign in to Minecraft, and Vesper's application is still awaiting approval. Until then you can install versions, mods and modpacks, manage worlds and servers and use every tool, but **signing in to play needs an approved application ID** (developers can set their own in *Settings → Accounts*). Details in [docs/BUILDING.md](docs/BUILDING.md).
 
@@ -151,7 +153,7 @@ pnpm tauri dev        # run in development
 pnpm tauri build      # installers for your platform
 ```
 
-Requirements and platform notes: **[docs/BUILDING.md](docs/BUILDING.md)** · Architecture: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** · Extensions: **[docs/EXTENSIONS.md](docs/EXTENSIONS.md)** · Themes: **[docs/THEMES.md](docs/THEMES.md)** · Test results: **[docs/TESTING.md](docs/TESTING.md)**
+Requirements and platform notes: **[docs/BUILDING.md](docs/BUILDING.md)** · Releasing: **[docs/RELEASING.md](docs/RELEASING.md)** · Changes: **[CHANGELOG.md](CHANGELOG.md)** · Architecture: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** · Extensions: **[docs/EXTENSIONS.md](docs/EXTENSIONS.md)** · Themes: **[docs/THEMES.md](docs/THEMES.md)** · Test results: **[docs/TESTING.md](docs/TESTING.md)**
 
 ## 💜 Credits
 

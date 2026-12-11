@@ -29,6 +29,8 @@ pnpm tauri build --debug --no-bundle      # fast local binary at target/debug/ve
 VESPER_MSA_CLIENT_ID=<guid> pnpm tauri build   # embed your approved Microsoft client ID
 ```
 
+These builds are unsigned for the updater and need no key. Release builds add `--config src-tauri/tauri.release.conf.json` and the signing key; see [RELEASING.md](RELEASING.md).
+
 The CLI: `cargo build -p vesper-cli --release` → `target/release/vesper`.
 
 ## Test

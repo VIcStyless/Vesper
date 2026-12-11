@@ -3,6 +3,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { Settings as SettingsIcon, UserCircle, Coffee, Download, Boxes, Palette, Keyboard, Accessibility, Database, Bell, Save, RotateCcw, FolderOpen, ExternalLink, Heart, RefreshCcw, Globe, Bug, Sparkles } from "lucide-react";
 import { AUTHOR, SOCIALS, PROJECT, ACKNOWLEDGEMENTS } from "../lib/credits";
 import { Markdown } from "../components/Markdown";
+import { UpdateAction } from "../components/AppUpdate";
+import { useUpdate } from "../store/update";
 import { isoDate } from "../lib/format";
 import { useApp } from "../store/app";
 import { go } from "../store/nav";
@@ -292,6 +294,7 @@ function AboutSection() {
     try {
       const u = await api.launcherUpdateCheck();
       useApp.setState({ launcherUpdate: u });
+      if (u.newer && u.latest) void useUpdate.getState().prepare(u.latest, true);
       if (!u.newer) toast({ level: "success", title: u.latest ? t("about.upToDate") : t("about.noReleases") });
     } catch (e) { toast({ level: "error", title: t("about.checkFailed"), body: errorMessage(e) }); }
     setChecking(false);
@@ -318,12 +321,22 @@ function AboutSection() {
         {update?.newer ? (
           <div className="col">
             <Callout tone="success" title={t("about.available", { version: update.latest ?? "" })}>{update.publishedAt ? isoDate(update.publishedAt) : ""}</Callout>
-            <div className="row"><Button variant="primary" icon={<Download size={15} />} onClick={() => void openUrl(PROJECT.website)}>{t("about.download")}</Button>
-              <Button variant="ghost" onClick={() => void openUrl(update.url)}>{t("about.releaseNotes")}</Button></div>
-            {update.notes && <div style={{ maxHeight: 220, overflow: "auto" }}><Markdown source={update.notes} /></div>}
+            <UpdateAction />
+            {update.notes && (
+              <div className="release-notes">
+                <div className="row between"><span className="small" style={{ fontWeight: 600 }}>{t("update.whatsNew")}</span>
+                  <Button size="sm" variant="ghost" icon={<ExternalLink size={13} />} onClick={() => void openUrl(update.url)}>{t("about.releaseNotes")}</Button></div>
+                <Markdown source={update.notes} />
+              </div>
+            )}
           </div>
         ) : (
           <div className="small muted">{update ? (update.latest ? t("about.currentLatest", { version: update.latest }) : t("about.noReleases")) : t("about.neverChecked")}</div>
+        )}
+        {info && (
+          <div className="tiny faint" style={{ marginTop: 12 }}>
+            {info.installer ? t("update.installedAs", { kind: t(`update.kind.${info.installer}`) }) : t(`update.footer.${info.selfUpdateBlocked ?? "unsupportedInstall"}`)}
+          </div>
         )}
       </Card>
       <Card>

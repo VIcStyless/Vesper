@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { UpdatePill } from "./AppUpdate";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   Home, Library, Compass, Server, Download, Stethoscope, Gauge, Coffee, Workflow, PackagePlus, Wrench, Users, Palette, Puzzle,
@@ -95,6 +96,7 @@ export function TitleBar() {
         <kbd>{mod} K</kbd>
       </button>
       <div className="drag" data-tauri-drag-region />
+      <UpdatePill />
       {active.length > 0 && (
         <button className="btn ghost sm" onClick={() => useNav.getState().go({ name: "downloads" })} aria-label={t("nav.downloads")}>
           <Download size={15} />

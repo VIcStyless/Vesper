@@ -26,6 +26,8 @@ export interface Settings {
 export interface AppInfo {
   version: string; dataDir: string; os: string; arch: string; schemaVersion: number; secretBackend: string;
   curseforgeEnabled: boolean; modrinthTokenSet: boolean; msaConfigured: boolean; platformOs: string;
+  /** How this copy was installed (appimage, deb, rpm, nsis, msi, app), when it can update itself. */
+  installer: string | null; selfUpdateBlocked: SelfUpdateBlock | null;
 }
 export interface ManifestVersion { id: string; type: string; url: string; time: string; releaseTime: string }
 export interface VersionManifest { latest: { release: string; snapshot: string }; versions: ManifestVersion[] }
@@ -172,6 +174,14 @@ export interface StudioProject {
 export interface ReleaseDiff { added: string[]; removed: string[]; changed: string[] }
 export interface PackUpdateResult { added: number; removed: number; keptUserFiles: number; versionName: string }
 
+export type SelfUpdateBlock = "unsupportedInstall" | "translocated" | "noPackage";
+/** What the signed update manifest offers this installation. */
+export interface UpdateReadiness { version: string | null; installer: string | null; blocked: SelfUpdateBlock | null }
+export type UpdateProgress =
+  | { phase: "downloading"; downloaded: number; total: number | null }
+  | { phase: "installing" }
+  | { phase: "restarting" }
+  | { phase: "failed"; message: string };
 export interface LauncherUpdate { current: string; latest: string | null; newer: boolean; url: string; notes: string; publishedAt: string | null; assets: { name: string; url: string; size: number }[]; checkedAt: number }
 export interface ExternalInstance { launcher: string; name: string; minecraft: string; loader: Loader; loaderVersion: string | null; gameDir: string; profile: string | null; mods: number; worlds: number; notes: string[] }
 export interface ExtContribution { id: string; title: string; entry: string; height: number | null }

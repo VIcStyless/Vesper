@@ -1,11 +1,21 @@
 //! Vesper desktop shell: wires the core engine to the webview via typed IPC commands,
 //! forwards engine events, runs the scheduler and serves sandboxed extension content.
 mod commands;
+mod updater;
 
 use std::sync::Arc;
 use tauri::{Emitter, Manager};
 use vesper_core::Core;
 use vesper_core::events::{Event, EventSink};
+
+/// The log file's background writer; dropping the guard flushes and stops it.
+static LOG_GUARD: parking_lot::Mutex<Option<tracing_appender::non_blocking::WorkerGuard>> = parking_lot::Mutex::new(None);
+
+/// Write out buffered log lines. Called on exit, and before an update hands over to an
+/// installer that ends the process; logging stops afterwards.
+pub(crate) fn flush_logs() {
+    drop(LOG_GUARD.lock().take());
+}
 
 struct TauriSink(tauri::AppHandle);
 impl EventSink for TauriSink {
@@ -37,6 +47,7 @@ pub fn run() {
     let _ = std::fs::create_dir_all(&log_dir);
     let file_appender = tracing_appender::rolling::daily(&log_dir, "vesper.log");
     let (writer, guard) = tracing_appender::non_blocking(file_appender);
+    *LOG_GUARD.lock() = Some(guard);
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,vesper=info".into()))
         .with_writer(writer)
@@ -58,6 +69,8 @@ pub fn run() {
             );
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updater::UpdateState::default())
         .plugin(tauri_plugin_opener::init())
         .register_asynchronous_uri_scheme_protocol("vesperext", |ctx, request, responder| {
             // URL form: vesperext://localhost/<extension-id>/<path>
@@ -85,7 +98,6 @@ pub fn run() {
             });
         })
         .setup(move |app| {
-            let _guard = &guard;
             let core = Core::new(vesper_core::paths::Paths::resolve(), Arc::new(TauriSink(app.handle().clone())))?;
             // Allow the asset protocol to serve only theme backgrounds and instance screenshots.
             let scope = app.asset_protocol_scope();
@@ -116,12 +128,19 @@ pub fn run() {
                     }
                 });
             }
+            vesper_core::updates::settle_installed(&core);
             tracing::info!("Vesper {} started; data at {}", vesper_core::VERSION, core.paths.root.display());
             Ok(())
         })
         .invoke_handler(commands::handler())
-        .run(tauri::generate_context!())
-        .expect("error while running Vesper");
+        .build(tauri::generate_context!())
+        .expect("error while building Vesper")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                updater::relaunch_on_exit(app);
+                flush_logs();
+            }
+        });
 }
 
 fn percent_decode(s: &str) -> String {

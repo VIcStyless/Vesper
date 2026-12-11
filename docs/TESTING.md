@@ -1,16 +1,16 @@
 # Test results
 
-Environment: CachyOS Linux (kernel 7.3), Intel i5-7300HQ, 16 GB RAM, Wayland session (app via XWayland for screenshots), Rust 1.100, Node 26. Date: 2026-12-10.
+Environment: CachyOS Linux (kernel 7.3), Intel i5-7300HQ, 16 GB RAM, Wayland session (app via XWayland for screenshots), Rust 1.100, Node 26. Date: 2026-12-10 (updater: 2026-12-11).
 
 ## Automated tests
 
 | Suite | Command | Result |
 |---|---|---|
-| Core unit tests | `cargo test -p vesper-core` | **52 passed** |
-| Frontend tests | `pnpm test` | **9 passed** |
+| Core unit tests | `cargo test -p vesper-core` | **55 passed** |
+| Frontend and release-tooling tests | `pnpm test` | **21 passed** |
 | Type checking | `pnpm typecheck` | clean |
 
-What the unit tests cover: path-traversal rejection, safe names, zip round-trip and zip-slip; DB migrations, KV, backup and recovery from a corrupt file; download manager (cached-file skip, unreachable host → failed + retryable); Maven coordinates, OS/arch/feature rules, inheritance merging and library/native resolution (modern and legacy classifier natives); argument substitution; Java version parsing and selection; NeoForge→Minecraft version mapping; loader compatibility; Fabric/Quilt/Forge/NeoForge metadata parsing (raw newlines, `${file.jarVersion}`, `mandatory` vs `type`); version comparison and Fabric/Maven range matching; analyzer (duplicates, missing deps satisfied by Fabric API modules, wrong loader, known conflicts); snapshot diffing and exclusions; crash signatures (OOM, class-version → Java mapping, Fabric/Forge missing dependencies, mixin suspect via mixin config, graphics, native crash with AMD driver frame, low-confidence fallback); level.dat NBT read/rename round-trip; SLP VarInts, address parsing, offline ping; performance memory recommendations; automation templates validation and launch-action restriction; text component flattening; release-first version picking; log4j XML → text; argument splitting; extension install/enable/resolve/storage/remove, rejection of unknown permissions, executables and traversal; i18n coverage (every key used in the UI, every dynamic family, Spanish ⇄ English parity, placeholder consistency, pluralization); theme validation (all 12 built-ins valid, CSS-injection payloads rejected); UI-preference sanitization.
+What the unit tests cover: path-traversal rejection, safe names, zip round-trip and zip-slip; DB migrations, KV, backup and recovery from a corrupt file; download manager (cached-file skip, unreachable host → failed + retryable); Maven coordinates, OS/arch/feature rules, inheritance merging and library/native resolution (modern and legacy classifier natives); argument substitution; Java version parsing and selection; NeoForge→Minecraft version mapping; loader compatibility; Fabric/Quilt/Forge/NeoForge metadata parsing (raw newlines, `${file.jarVersion}`, `mandatory` vs `type`); version comparison and Fabric/Maven range matching; analyzer (duplicates, missing deps satisfied by Fabric API modules, wrong loader, known conflicts); snapshot diffing and exclusions; crash signatures (OOM, class-version → Java mapping, Fabric/Forge missing dependencies, mixin suspect via mixin config, graphics, native crash with AMD driver frame, low-confidence fallback); level.dat NBT read/rename round-trip; SLP VarInts, address parsing, offline ping; performance memory recommendations; automation templates validation and launch-action restriction; text component flattening; release-first version picking; log4j XML → text; argument splitting; extension install/enable/resolve/storage/remove, rejection of unknown permissions, executables and traversal; release tooling (minisign verification of real `tauri signer` output, including tampered files, altered trusted comments, other keys and other versions; changelog extraction; latest.json generation and its completeness checks); release-notes trimming and the AppImage relaunch environment; i18n coverage (every key used in the UI, every dynamic family, Spanish ⇄ English parity, placeholder consistency, pluralization); theme validation (all 12 built-ins valid, CSS-injection payloads rejected); UI-preference sanitization.
 
 ## End-to-end checks against live services (CLI, isolated `VESPER_HOME`)
 
@@ -46,8 +46,29 @@ The sample extension (`extensions/samples/playtime-goals`) was installed and ren
 
 `pnpm tauri build` produced `.deb`, `.rpm`, `.AppImage` and a pacman package (`.deb`/`.rpm` ≈ 10.8 MB, AppImage ≈ 116 MB because it bundles WebKitGTK; release binary 27.5 MB). Memory of the release build on the Library page, measured as proportional set size: launcher process ≈ 130 MB, WebKit web process ≈ 144 MB, WebKit network process ≈ 40 MB (most of it is the shared WebKitGTK/GTK stack).
 
+## One-click updater (2026-12-11)
+
+A signed 0.2.0 build was made exactly as the release workflow makes it (`--config src-tauri/tauri.release.conf.json` with the real key). An older build (0.0.1, its update endpoint pointed at a local server) was then run as an AppImage with its own profile, and its buttons were pressed through the accessibility API (AT-SPI), the same path a screen reader uses.
+
+| Check | Result |
+|---|---|
+| Signed build | `.AppImage`, `.deb` and `.rpm` each got a `.sig`; all three verify against the app's public key with `scripts/release/lib.mjs`, and each signature names version 0.2.0 (a check for another version is rejected) |
+| Bundle type | The AppImage's binary carries the AppImage marker, so the updater picks the AppImage package |
+| Update offered | Title-bar **Update** pill, *Settings → About* shows **Update to v0.2.0** and “Installed as AppImage · updates install in one click” |
+| **Update** | 116 MB downloaded with progress, signature verified, AppImage replaced (SHA-256 identical to the 0.2.0 build), Vesper restarted by itself as 0.2.0 with the same arguments; profile kept |
+| Tampered package (1 byte changed) | Refused: “signature verification failed”; installed copy unchanged, app kept running, **Try again** offered |
+| Manifest announcing 0.3.0 with the 0.2.0 package | Refused: the signature names 0.2.0 (`requireSignedVersion`); nothing installed |
+| Good package after the two failures | Installed and restarted normally |
+
+Bugs found this way and fixed:
+
+- The launcher's log file stopped receiving lines once startup finished (the log writer's guard was dropped at the end of setup). It now lives for the whole run and is flushed on exit and before an update restarts the app.
+- After an AppImage update, the new copy inherited the old mount's environment, which kept the old version mounted until Vesper closed. Vesper now relaunches the AppImage itself without those variables.
+- **Try again** stayed after a fresh check had found a different update; the “new version available” notification stayed unread after the update was installed.
+
 ## Not verified
 
 - **Microsoft sign-in end-to-end** — needs an approved Azure client ID; therefore launching *from the UI* (which requires an account) was not exercised. The launch pipeline itself was verified through the generated command lines above.
-- **Windows and macOS** — not run; CI workflow provided.
+- **Windows and macOS** — not run; CI builds them. Their update installers (NSIS/MSI in passive mode, app-bundle swap) come from the official Tauri updater and were not exercised here.
+- **`.deb`/`.rpm` self-update** — installs through `pkexec`, which needs the user's password; not exercised.
 - **CurseForge** (needs API key), **Modrinth publishing** (needs token), quick-play into servers, pre-1.6 versions (virtual/legacy asset layouts are implemented but untested).
