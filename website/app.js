@@ -46,8 +46,8 @@
     "footer.legal": "Minecraft es una marca de Mojang Studios. Vesper no está afiliado ni respaldado por Mojang ni Microsoft.",
   };
   const DYN = {
-    en: { downloadFor: "Download for {os}", detected: "Your system", latest: "Latest version: {v} · released {d}", none: "The first release is being built — check back soon, or build from source on GitHub.", failed: "Couldn't reach GitHub. See all downloads on the releases page.", pending: "Coming soon", mobile: "Vesper is a desktop app for Windows, macOS and Linux." },
-    es: { downloadFor: "Descargar para {os}", detected: "Tu sistema", latest: "Última versión: {v} · publicada el {d}", none: "La primera versión se está compilando. Vuelve pronto o compílala desde el código en GitHub.", failed: "No se pudo contactar con GitHub. Mira todas las descargas en la página de versiones.", pending: "Muy pronto", mobile: "Vesper es una app de escritorio para Windows, macOS y Linux." },
+    en: { downloadFor: "Download for {os}", detected: "Your system", latest: "Latest version: {v} · released {d}", none: "The first release is being built — check back soon, or build from source on GitHub.", failed: "Couldn't reach GitHub. See all downloads on the releases page.", pending: "Coming soon", mobile: "Vesper is a desktop app for Windows, macOS and Linux.", exe: "Installer (.exe)", msi: "MSI package (.msi)", dmg: "Disk image (.dmg)" },
+    es: { downloadFor: "Descargar para {os}", detected: "Tu sistema", latest: "Última versión: {v} · publicada el {d}", none: "La primera versión se está compilando. Vuelve pronto o compílala desde el código en GitHub.", failed: "No se pudo contactar con GitHub. Mira todas las descargas en la página de versiones.", pending: "Muy pronto", mobile: "Vesper es una app de escritorio para Windows, macOS y Linux.", exe: "Instalador (.exe)", msi: "Paquete MSI (.msi)", dmg: "Imagen de disco (.dmg)" },
   };
 
   const $ = (s, el = document) => el.querySelector(s);
@@ -86,9 +86,9 @@
   function classify(name) {
     const n = name.toLowerCase();
     if (n.endsWith(".sig") || n.endsWith(".json") || (n.endsWith(".tar.gz") && n.includes(".app"))) return null;
-    if (n.endsWith("-setup.exe")) return ["windows", "Installer (.exe)", 0];
-    if (n.endsWith(".msi")) return ["windows", "MSI package (.msi)", 1];
-    if (n.endsWith(".dmg")) return ["mac", "Disk image (.dmg)", 0];
+    if (n.endsWith("-setup.exe")) return ["windows", tt("exe"), 0];
+    if (n.endsWith(".msi")) return ["windows", tt("msi"), 1];
+    if (n.endsWith(".dmg")) return ["mac", tt("dmg"), 0];
     if (n.endsWith(".appimage")) return ["linux", "AppImage", 0];
     if (n.endsWith(".deb")) return ["linux", "Debian / Ubuntu (.deb)", 1];
     if (n.endsWith(".rpm")) return ["linux", "Fedora / openSUSE (.rpm)", 2];

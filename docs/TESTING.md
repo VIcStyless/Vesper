@@ -61,6 +61,8 @@ A signed 0.2.0 build was made exactly as the release workflow makes it (`--confi
 | Good package after the two failures | Installed and restarted normally |
 | Clean relaunch | After the update only the new AppImage is mounted (the old runtime unmounts within seconds), and the new process has no paths from the old mount in its environment; the launcher log records the update, the relaunch and the new start |
 
+**Real release (v0.2.0).** The release workflow built all three platforms, its publish step verified all six updater packages (AppImage, deb, rpm, setup.exe, msi, universal app) against the public key and the version, wrote `latest.json` with 11 targets and published. An AppImage built as 0.1.99 with the production configuration then found the update on GitHub, showed the release notes, and **Update to v0.2.0** downloaded, verified, installed and relaunched it in about 5 seconds; the installed file's SHA-256 equals GitHub's digest for the release asset, only the new AppImage was mounted afterwards, and the “new version” notification was cleared.
+
 Bugs found this way and fixed:
 
 - The launcher's log file stopped receiving lines once startup finished (the log writer's guard was dropped at the end of setup). It now lives for the whole run and is flushed on exit and before an update restarts the app.
