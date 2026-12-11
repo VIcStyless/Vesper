@@ -59,11 +59,12 @@ A signed 0.2.0 build was made exactly as the release workflow makes it (`--confi
 | Tampered package (1 byte changed) | Refused: “signature verification failed”; installed copy unchanged, app kept running, **Try again** offered |
 | Manifest announcing 0.3.0 with the 0.2.0 package | Refused: the signature names 0.2.0 (`requireSignedVersion`); nothing installed |
 | Good package after the two failures | Installed and restarted normally |
+| Clean relaunch | After the update only the new AppImage is mounted (the old runtime unmounts within seconds), and the new process has no paths from the old mount in its environment; the launcher log records the update, the relaunch and the new start |
 
 Bugs found this way and fixed:
 
 - The launcher's log file stopped receiving lines once startup finished (the log writer's guard was dropped at the end of setup). It now lives for the whole run and is flushed on exit and before an update restarts the app.
-- After an AppImage update, the new copy inherited the old mount's environment, which kept the old version mounted until Vesper closed. Vesper now relaunches the AppImage itself without those variables.
+- After an AppImage update, the new copy inherited the old mount's environment and an open handle on it, which kept the old version mounted until Vesper closed. Vesper now relaunches the AppImage itself, without those variables and with inherited descriptors closed.
 - **Try again** stayed after a fresh check had found a different update; the “new version available” notification stayed unread after the update was installed.
 
 ## Not verified
