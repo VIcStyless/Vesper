@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Search, Play, FolderOpen, Archive, Palette, Compass, Download, Plus, Settings, Wrench, Server, Zap } from "lucide-react";
 import { useApp } from "../store/app";
+import { routeAvailable } from "../lib/edition";
 import { go, type Route } from "../store/nav";
 import { NAV_ITEMS } from "../store/prefs";
 import { useT } from "../i18n";
@@ -39,7 +40,7 @@ export function CommandPalette() {
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
     const nav = (r: Route) => () => { go(r); close(); };
-    for (const n of NAV_ITEMS) {
+    for (const n of NAV_ITEMS.filter(routeAvailable)) {
       const Icon = NAV_META[n].icon;
       out.push({ id: `nav-${n}`, group: t("palette.group.pages"), label: t(`nav.${n}`), keywords: `${n} ${t(`nav.${n}`)} open go`, icon: <Icon size={16} />, run: nav({ name: n } as Route) });
     }
@@ -55,7 +56,8 @@ export function CommandPalette() {
       ["accounts", t("palette.action.addAccount"), <Settings size={16} />, () => { close(); set({ loginOpen: true }); }],
       ["update upgrade version", t("palette.action.updateVesper"), <Download size={16} />, nav({ name: "settings", section: "about" })],
     ];
-    for (const [id, label, icon, run] of actions) out.push({ id, group: t("palette.group.actions"), label, keywords: `${label} ${id}`, icon, run });
+    const pageOf: Record<string, string> = { "theme-editor": "themes", cleanup: "tools", "add-server": "servers" };
+    for (const [id, label, icon, run] of actions) if (routeAvailable(pageOf[id] ?? "home")) out.push({ id, group: t("palette.group.actions"), label, keywords: `${label} ${id}`, icon, run });
     for (const i of instances) {
       out.push({ id: `play-${i.id}`, group: t("palette.group.instances"), label: t("palette.launch", { name: i.name }), keywords: `launch play start run jugar iniciar ${i.name} ${i.minecraft} ${i.loader}`, icon: <Play size={16} />, run: () => { close(); void useApp.getState().launch(i.id); }, hint: `${i.minecraft} · ${i.loader}` });
       out.push({ id: `open-${i.id}`, group: t("palette.group.instances"), label: t("palette.openInstance", { name: i.name }), keywords: `open ${i.name} abrir`, icon: <InstanceIcon icon={i.icon} id={i.id} size="sm" />, run: nav({ name: "instance", id: i.id }) });
@@ -71,13 +73,13 @@ export function CommandPalette() {
     for (const th of [...BUILTIN_THEMES, ...userThemes]) {
       out.push({ id: `theme-${th.id}`, group: t("palette.group.themes"), label: t("palette.applyTheme", { name: th.name }), keywords: `theme tema apply ${th.name}`, icon: <Palette size={16} />, run: () => { useApp.getState().setPrefs({ themeId: th.id }); close(); } });
     }
-    for (const s of servers) {
+    for (const s of routeAvailable("servers") ? servers : []) {
       out.push({ id: `srv-${s.id}`, group: t("palette.group.servers"), label: s.name, keywords: `server servidor ${s.name} ${s.address}`, icon: <Server size={16} />, hint: s.address, run: nav({ name: "servers" }) });
     }
     for (const sec of ["general", "accounts", "java", "downloads", "content", "appearance", "shortcuts", "accessibility", "data"]) {
       out.push({ id: `settings-${sec}`, group: t("palette.group.settings"), label: t(`settings.section.${sec}`), keywords: `settings ajustes ${sec} ${t(`settings.section.${sec}`)}`, icon: <Settings size={16} />, run: nav({ name: "settings", section: sec }) });
     }
-    for (const tool of ["versions", "size", "java", "logs", "packs", "screenshots", "backups", "uuid", "json", "config", "serverlist", "colors", "cleanup", "crashlog"]) {
+    for (const tool of !routeAvailable("tools") ? [] : ["versions", "size", "java", "logs", "packs", "screenshots", "backups", "uuid", "json", "config", "serverlist", "colors", "cleanup", "crashlog"]) {
       out.push({ id: `tool-${tool}`, group: t("palette.group.tools"), label: t(`tools.${tool}.title`), keywords: `tool herramienta ${tool} ${t(`tools.${tool}.title`)}`, icon: <Wrench size={16} />, run: nav({ name: "tools", tool }) });
     }
     return out;

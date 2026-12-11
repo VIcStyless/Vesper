@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildManifest, changelogSection, REQUIRED_TARGETS, releaseBody, NOTES_END, verifyMinisign } from "./lib.mjs";
+import { buildManifest, changelogSection, editionOf, REQUIRED_TARGETS, releaseBody, NOTES_END, verifyMinisign } from "./lib.mjs";
 
 // A throwaway key pair made with `tauri signer generate`; the payload was signed with
 // `tauri signer sign --app-version 1.2.3`.
@@ -56,6 +56,26 @@ describe("buildManifest", () => {
     const { problems } = buildManifest({ ...input, assets: files.slice(1), signatures: { ...signatures, "Vesper_0.2.0_amd64.deb.sig": "" } });
     expect(problems).toContain("Vesper_0.2.0_amd64.deb has no signature");
     expect(problems).toContain("no package for linux-x86_64");
+  });
+  it("keeps the editions apart", () => {
+    const lite = files.map((f) => f.replace(/^Vesper/, "Vesper.Lite"));
+    const sigs = { ...signatures, ...Object.fromEntries(lite.map((f) => [`${f}.sig`, `sig-of-${f}`])) };
+    const all = [...files, ...lite];
+    const full = buildManifest({ ...input, signatures: sigs, assets: all });
+    const l = buildManifest({ ...input, signatures: sigs, assets: all, edition: "lite" });
+    expect(full.problems).toEqual([]);
+    expect(l.problems).toEqual([]);
+    expect(Object.values(full.manifest.platforms).every((p) => !p.url.includes("Lite"))).toBe(true);
+    expect(Object.values(l.manifest.platforms).every((p) => p.url.includes("Vesper.Lite_") || p.url.includes("Vesper.Lite-"))).toBe(true);
+    // A release without Lite files must not publish.
+    expect(buildManifest({ ...input, assets: files, edition: "lite" }).problems).toContain("no package for linux-x86_64 (lite)");
+  });
+  it("tells the editions apart by file name", () => {
+    expect(editionOf("Vesper_0.3.0_amd64.AppImage")).toBe("full");
+    expect(editionOf("Vesper-0.3.0-1.x86_64.rpm")).toBe("full");
+    expect(editionOf("Vesper.Lite_0.3.0_amd64.AppImage")).toBe("lite");
+    expect(editionOf("Vesper Lite_0.3.0_x64-setup.exe")).toBe("lite");
+    expect(editionOf("Vesper.Lite-0.3.0-1.x86_64.rpm")).toBe("lite");
   });
   it("rejects files from another version", () => {
     const { problems } = buildManifest({ ...input, assets: ["Vesper_0.1.0_amd64.AppImage"] });

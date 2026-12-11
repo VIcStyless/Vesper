@@ -1,3 +1,7 @@
+import { PARTICLE_STYLES, type ParticleChoice, type ParticleDensity } from "../fx/particles";
+
+export interface FxPrefs { spotlight: boolean; ripple: boolean; glow: boolean; bursts: boolean; pauseInGame: boolean }
+
 export type WidgetType =
   | "hero" | "recent" | "favorites" | "playtime" | "news" | "featured" | "recentContent" | "downloads"
   | "java" | "launcher" | "account" | "quickSettings" | "system" | "servers" | "crashes" | `ext:${string}`;
@@ -42,8 +46,15 @@ export interface UiPrefs {
   libraryView: "grid" | "list";
   libraryGroupBy: "none" | "group" | "loader" | "version";
   animatedBackground: boolean;
+  particles: ParticleChoice;
+  particleDensity: ParticleDensity;
+  particlesInteractive: boolean;
+  fx: FxPrefs;
   onboarded: boolean;
 }
+
+/** Machines with 4 cores or fewer start with particles off; anyone can turn them on in Settings. */
+const lowEnd = typeof navigator !== "undefined" && (navigator.hardwareConcurrency ?? 8) <= 4;
 
 export const DEFAULT_DASHBOARD: Dashboard = {
   id: "default",
@@ -92,6 +103,10 @@ export const DEFAULT_PREFS: UiPrefs = {
   libraryView: "grid",
   libraryGroupBy: "none",
   animatedBackground: true,
+  particles: lowEnd ? "none" : "auto",
+  particleDensity: "medium",
+  particlesInteractive: true,
+  fx: { spotlight: true, ripple: true, glow: true, bursts: true, pauseInGame: true },
   onboarded: false,
 };
 
@@ -124,6 +139,13 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
   if (r.libraryView === "grid" || r.libraryView === "list") p.libraryView = r.libraryView;
   if (r.libraryGroupBy && ["none", "group", "loader", "version"].includes(r.libraryGroupBy)) p.libraryGroupBy = r.libraryGroupBy;
   if (typeof r.animatedBackground === "boolean") p.animatedBackground = r.animatedBackground;
+  if (typeof r.particles === "string" && (r.particles === "auto" || r.particles === "none" || (PARTICLE_STYLES as readonly string[]).includes(r.particles))) p.particles = r.particles;
+  if (r.particleDensity === "low" || r.particleDensity === "medium" || r.particleDensity === "high") p.particleDensity = r.particleDensity;
+  if (typeof r.particlesInteractive === "boolean") p.particlesInteractive = r.particlesInteractive;
+  p.fx = { ...DEFAULT_PREFS.fx };
+  if (r.fx && typeof r.fx === "object") {
+    for (const k of Object.keys(p.fx) as (keyof FxPrefs)[]) if (typeof r.fx[k] === "boolean") p.fx[k] = r.fx[k];
+  }
   if (typeof r.onboarded === "boolean") p.onboarded = r.onboarded;
   return p;
 }

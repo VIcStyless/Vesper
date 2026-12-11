@@ -30,6 +30,8 @@ ${NOTES_END}
 
 **Already on Vesper 0.2 or later?** It updates itself: Settings → About → Update.
 
+**Two editions:** files named \`Vesper_…\` are the full app; \`Vesper.Lite_…\` is **Vesper Lite**, a lighter edition for low-end PCs with only the essentials. Both share the same instances.
+
 Download for your platform below or from the website: https://vicstyless.github.io/Vesper/
 
 **Windows:** \`-setup.exe\` or \`.msi\` · **macOS (Intel & Apple Silicon):** \`.dmg\` · **Linux:** \`.AppImage\`, \`.deb\`, \`.rpm\`
@@ -64,15 +66,24 @@ export const REQUIRED_TARGETS = UPDATER_FILES.flatMap((f) => f.targets);
 export const isUpdaterFile = (name) => UPDATER_FILES.some((f) => f.pattern.test(name));
 
 /**
+ * Each edition updates from its own manifest, so Vesper Lite never installs the full app and
+ * the other way round. Lite files are named after its product name, "Vesper Lite" (GitHub may
+ * show the space as a dot).
+ */
+export const EDITIONS = { full: "latest.json", lite: "latest-lite.json" };
+export const editionOf = (name) => (/^Vesper[ ._-]?Lite[_-]/i.test(name) ? "lite" : "full");
+
+/**
  * Build latest.json from a release's file names and the contents of their .sig files.
  * Returns the manifest and a list of problems; publish only when there are none.
  */
-export function buildManifest({ version, notes, pubDate, repo, tag, assets, signatures }) {
+export function buildManifest({ version, notes, pubDate, repo, tag, assets, signatures, edition = "full" }) {
   const platforms = {};
   const problems = [];
+  const label = edition === "full" ? "" : ` (${edition})`;
   for (const name of assets) {
     const rule = UPDATER_FILES.find((f) => f.pattern.test(name));
-    if (!rule) continue;
+    if (!rule || editionOf(name) !== edition) continue;
     if (!name.includes(`_${version}_`) && !name.includes(`-${version}-`)) {
       problems.push(`${name} is not version ${version}`);
       continue;
@@ -84,11 +95,11 @@ export function buildManifest({ version, notes, pubDate, repo, tag, assets, sign
     }
     const url = `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
     for (const target of rule.targets) {
-      if (platforms[target]) problems.push(`more than one file for ${target}`);
+      if (platforms[target]) problems.push(`more than one file for ${target}${label}`);
       else platforms[target] = { signature, url };
     }
   }
-  for (const target of REQUIRED_TARGETS) if (!platforms[target]) problems.push(`no package for ${target}`);
+  for (const target of REQUIRED_TARGETS) if (!platforms[target]) problems.push(`no package for ${target}${label}`);
   return { manifest: { version, notes, pub_date: pubDate, platforms }, problems };
 }
 

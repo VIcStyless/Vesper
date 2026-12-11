@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Vesper Lite",
+  "mainBinaryName": "vesper-lite",
+  "identifier": "dev.vesper.lite",
+  "build": {
+    "beforeDevCommand": "pnpm dev:lite",
+    "beforeBuildCommand": "pnpm build:lite"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Vesper Lite",
+        "width": 1180,
+        "height": 760,
+        "minWidth": 900,
+        "minHeight": 600,
+        "decorations": false,
+        "transparent": false,
+        "center": true,
+        "visible": true
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/VIcStyless/Vesper/releases/latest/download/latest-lite.json"]
+    }
+  }
+}

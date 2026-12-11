@@ -1,6 +1,7 @@
 //! Vesper desktop shell: wires the core engine to the webview via typed IPC commands,
 //! forwards engine events, runs the scheduler and serves sandboxed extension content.
 mod commands;
+mod datalock;
 mod updater;
 
 use std::sync::Arc;
@@ -15,6 +16,11 @@ static LOG_GUARD: parking_lot::Mutex<Option<tracing_appender::non_blocking::Work
 /// installer that ends the process; logging stops afterwards.
 pub(crate) fn flush_logs() {
     drop(LOG_GUARD.lock().take());
+}
+
+/// Vesper Lite is built from tauri.lite.conf.json, whose identifier ends in ".lite".
+pub(crate) fn is_lite<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> bool {
+    app.config().identifier.ends_with(".lite")
 }
 
 struct TauriSink(tauri::AppHandle);
@@ -98,7 +104,26 @@ pub fn run() {
             });
         })
         .setup(move |app| {
-            let core = Core::new(vesper_core::paths::Paths::resolve(), Arc::new(TauriSink(app.handle().clone())))?;
+            let lite = is_lite(app.handle());
+            let paths = vesper_core::paths::Paths::resolve();
+            if !datalock::acquire(&paths.root, std::time::Duration::from_secs(6)) {
+                use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+                let (this, other) = if lite { ("Vesper Lite", "Vesper") } else { ("Vesper", "Vesper Lite") };
+                tracing::warn!("{other} is using the data folder; {this} will not start");
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.hide();
+                }
+                let handle = app.handle().clone();
+                app.dialog()
+                    .message(format!(
+                        "{other} is already open and using the same instances and settings.\n\nClose {other} first, then open {this} again."
+                    ))
+                    .title(this)
+                    .kind(MessageDialogKind::Warning)
+                    .show(move |_| handle.exit(0));
+                return Ok(());
+            }
+            let core = Core::new(paths, Arc::new(TauriSink(app.handle().clone())))?;
             // Allow the asset protocol to serve only theme backgrounds and instance screenshots.
             let scope = app.asset_protocol_scope();
             let _ = scope.allow_directory(core.paths.themes(), true);
@@ -117,19 +142,24 @@ pub fn run() {
             // Scheduler: launcher-start automations, then a tick every minute.
             {
                 let core = core.clone();
+                // Vesper Lite has no automations page, so it doesn't run them either.
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(std::time::Duration::from_secs(5)).await;
-                    vesper_core::automation::fire(&core, vesper_core::automation::Trigger::LauncherStarted, None).await;
+                    if !lite {
+                        vesper_core::automation::fire(&core, vesper_core::automation::Trigger::LauncherStarted, None).await;
+                    }
                     let mut iv = tokio::time::interval(std::time::Duration::from_secs(60));
                     loop {
                         iv.tick().await;
-                        vesper_core::automation::tick(&core).await;
+                        if !lite {
+                            vesper_core::automation::tick(&core).await;
+                        }
                         vesper_core::updates::auto_check(&core).await;
                     }
                 });
             }
             vesper_core::updates::settle_installed(&core);
-            tracing::info!("Vesper {} started; data at {}", vesper_core::VERSION, core.paths.root.display());
+            tracing::info!("{} {} started; data at {}", if lite { "Vesper Lite" } else { "Vesper" }, vesper_core::VERSION, core.paths.root.display());
             Ok(())
         })
         .invoke_handler(commands::handler())
@@ -137,6 +167,7 @@ pub fn run() {
         .expect("error while building Vesper")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
+                datalock::release();
                 updater::relaunch_on_exit(app);
                 flush_logs();
             }

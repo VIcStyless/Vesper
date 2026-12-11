@@ -107,6 +107,7 @@ export const api = {
   setActiveAccount: (uuid: string) => call<void>("account_set_active", { uuid }),
   removeAccount: (uuid: string) => call<void>("account_remove", { uuid }),
   refreshAccount: (uuid: string) => call<T.Account>("account_refresh", { uuid }),
+  addOfflineAccount: (name: string) => call<T.Account>("account_add_offline", { name }),
   authDiagnostics: () => call<T.AuthCheck[]>("auth_diagnostics"),
 
   downloads: () => call<T.Job[]>("downloads"),

@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:lite": "vite --mode lite",
     "build": "tsc --noEmit && vite build",
+    "build:lite": "tsc --noEmit && vite build --mode lite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "tauri": "tauri",

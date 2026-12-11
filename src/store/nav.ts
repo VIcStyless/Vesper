@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { routeAvailable } from "../lib/edition";
 
 export type Route =
   | { name: "home" } | { name: "library" } | { name: "instance"; id: string; tab?: string }
@@ -20,6 +21,7 @@ export const useNav = create<NavState>((set, get) => ({
   route: { name: "home" },
   history: [],
   go: (r) => {
+    if (!routeAvailable(r.name)) return;
     const cur = get().route;
     if (JSON.stringify(cur) === JSON.stringify(r)) return;
     set({ route: r, history: [...get().history.slice(-40), cur] });

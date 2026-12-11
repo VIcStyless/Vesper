@@ -12,6 +12,8 @@ import { useApp, activeAccount } from "../store/app";
 import { go } from "../store/nav";
 import type { Dashboard, Widget, WidgetSize, WidgetType } from "../store/prefs";
 import { useT } from "../i18n";
+import { AccountBadge, accountAvatar } from "../components/AccountBits";
+import { LITE } from "../lib/edition";
 import { api } from "../lib/ipc";
 import type * as T from "../lib/types";
 import { bytes, compactNumber, duration, relativeTime, isoDate } from "../lib/format";
@@ -23,7 +25,29 @@ import { ExtensionFrame } from "../ext/host";
 const WIDGET_TYPES: WidgetType[] = ["hero", "recent", "favorites", "playtime", "news", "featured", "recentContent", "downloads", "java", "launcher", "account", "quickSettings", "system", "servers", "crashes"];
 const SIZES: WidgetSize[] = ["s", "m", "l", "xl"];
 
+/** Vesper Lite's home: a fixed, light layout with no network feeds or live system polling. */
+const LITE_WIDGETS: Widget[] = [
+  { id: "l-hero", type: "hero", size: "xl" },
+  { id: "l-recent", type: "recent", size: "l" },
+  { id: "l-account", type: "account", size: "s" },
+  { id: "l-launcher", type: "launcher", size: "s" },
+];
+
 export default function Home() {
+  return LITE ? <LiteHome /> : <CustomHome />;
+}
+
+function LiteHome() {
+  return (
+    <div className="page">
+      <div className="dash-grid">
+        {LITE_WIDGETS.map((w) => <div key={w.id} className={`widget size-${w.size}`}><WidgetBody type={w.type} size={w.size} /></div>)}
+      </div>
+    </div>
+  );
+}
+
+function CustomHome() {
   const t = useT();
   const prefs = useApp((s) => s.prefs);
   const setPrefs = useApp((s) => s.setPrefs);
@@ -427,8 +451,8 @@ function AccountWidget() {
     <W title={t("widget.account")} icon={<UserCircle size={16} />}>
       {account ? (
         <div className="row">
-          <img className="thumb" src={`https://mc-heads.net/avatar/${account.uuid.startsWith("demo-") ? "MHF_Steve" : account.uuid}/64`} alt="" referrerPolicy="no-referrer" />
-          <div className="grow"><div style={{ fontWeight: 600 }}>{account.name}</div><div className="tiny faint">{account.ownsGame ? t("accounts.licensed") : t("accounts.demoOnly")}</div></div>
+          <img className="thumb" src={accountAvatar(account, "avatar", 64)} alt="" referrerPolicy="no-referrer" />
+          <div className="grow"><div style={{ fontWeight: 600 }}>{account.name}</div><div style={{ marginTop: 2 }}><AccountBadge account={account} /></div></div>
         </div>
       ) : <Button size="sm" variant="primary" onClick={() => useApp.getState().set({ loginOpen: true })}>{t("accounts.signIn")}</Button>}
     </W>

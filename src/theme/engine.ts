@@ -18,12 +18,17 @@ function withAlpha(c: string, alpha: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha.toFixed(3)})`;
 }
 
-export interface ApplyOptions { reducedMotion?: boolean; densityOverride?: "compact" | "comfortable" | "spacious" | null }
+export interface ApplyOptions {
+  reducedMotion?: boolean;
+  densityOverride?: "compact" | "comfortable" | "spacious" | null;
+  /** Vesper Lite: opaque surfaces and no backdrop blur, the costliest effects on weak GPUs. */
+  lite?: boolean;
+}
 
 export function applyTheme(theme: Theme, opts: ApplyOptions = {}, root: HTMLElement = document.documentElement) {
   const t = theme.tokens;
   const set = (k: string, v: string) => root.style.setProperty(k, v);
-  const opaque = 1 - t.transparency;
+  const opaque = opts.lite ? 1 : 1 - t.transparency;
   set("--bg", t.bg);
   set("--bg-elevated", t.bgElevated);
   set("--surface", withAlpha(t.surface, opaque));
@@ -60,11 +65,15 @@ export function applyTheme(theme: Theme, opts: ApplyOptions = {}, root: HTMLElem
   set("--dur-fast", `${Math.round(120 * speed)}ms`);
   set("--dur", `${Math.round(200 * speed)}ms`);
   set("--dur-slow", `${Math.round(360 * speed)}ms`);
-  set("--blur", `${t.blur}px`);
+  set("--blur", `${opts.lite ? 0 : t.blur}px`);
   set("--icon-stroke", t.iconStyle === "bold" ? "2.25" : "1.75");
   set("--bg-gradient", t.gradient.enabled ? `linear-gradient(${t.gradient.angle}deg, ${t.gradient.from}, ${t.gradient.to})` : "none");
   root.dataset.mode = theme.mode;
   root.dataset.reducedMotion = speed === 0 ? "true" : "false";
+  root.dataset.edition = opts.lite ? "lite" : "full";
+  // Blurring what is behind an opaque surface changes nothing on screen but costs a lot,
+  // especially over animated backgrounds, so glass is only on when surfaces let light through.
+  root.dataset.glass = !opts.lite && t.transparency > 0 && t.blur > 0 ? "true" : "false";
   root.style.colorScheme = theme.mode;
 }
 

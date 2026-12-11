@@ -14,6 +14,7 @@ import { applyTheme, backgroundUrl } from "../theme/engine";
 import { relativeTime } from "../lib/format";
 import { api } from "../lib/ipc";
 import { IconButton, Button, Empty } from "./ui";
+import { LITE, APP_NAME, routeAvailable } from "../lib/edition";
 import { InstanceIcon } from "./InstanceIcon";
 
 export const NAV_META: Record<NavItem, { icon: typeof Home; group: "play" | "manage" | "personalize" | "system" }> = {
@@ -47,14 +48,15 @@ export function ThemeApplier() {
   const prefs = useApp((s) => s.prefs);
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    applyTheme(theme, { reducedMotion: prefs.reducedMotion || mq.matches, densityOverride: prefs.density });
+    applyTheme(theme, { reducedMotion: prefs.reducedMotion || mq.matches, densityOverride: prefs.density, lite: LITE });
   }, [theme, prefs.reducedMotion, prefs.density]);
   return null;
 }
 
 export function Background() {
   const theme = useActiveTheme();
-  const animated = useApp((s) => s.prefs.animatedBackground);
+  // Vesper Lite never animates the background: no aurora, no video wallpapers.
+  const animated = useApp((s) => s.prefs.animatedBackground) && !LITE;
   const b = theme.background;
   const url = backgroundUrl(theme);
   return (
@@ -87,7 +89,7 @@ export function TitleBar() {
     <header className="titlebar" data-tauri-drag-region>
       <div className="brand" data-tauri-drag-region>
         <img src="/logo.svg" alt="" />
-        Vesper
+        {APP_NAME}
       </div>
       <div className="drag" data-tauri-drag-region />
       <button className="palette-trigger" onClick={() => set({ paletteOpen: true })} aria-label={t("palette.open")}>
@@ -139,7 +141,7 @@ export function Sidebar() {
   const route = useNav((s) => s.route);
   const go = useNav((s) => s.go);
   const activeJobs = Object.values(jobs).filter((j) => j.state === "running").length;
-  const items = prefs.navOrder.filter((n) => !prefs.navHidden.includes(n));
+  const items = prefs.navOrder.filter((n) => !prefs.navHidden.includes(n) && routeAvailable(n));
   const groups: Record<string, NavItem[]> = { play: [], manage: [], personalize: [], system: [] };
   for (const i of items) groups[NAV_META[i].group].push(i);
   const runningIds = Object.keys(running);

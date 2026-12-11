@@ -15,6 +15,9 @@ import { bytes } from "../lib/format";
 import { DEFAULT_SHORTCUTS } from "../store/prefs";
 import { comboFromEvent, displayCombo } from "../lib/shortcuts";
 import { Button, Card, Field, PageHeader, SettingRow, Toggle, Segmented, Callout, Badge, Confirm } from "../components/ui";
+import { LITE } from "../lib/edition";
+import { BUILTIN_THEMES } from "../theme/builtins";
+import { EffectsSettings } from "../fx/EffectsSettings";
 
 const SECTIONS: { id: string; icon: ReactNode }[] = [
   { id: "general", icon: <SettingsIcon size={16} /> }, { id: "accounts", icon: <UserCircle size={16} /> }, { id: "java", icon: <Coffee size={16} /> },
@@ -148,14 +151,26 @@ function Appearance() {
   const t = useT();
   const prefs = useApp((s) => s.prefs);
   const setPrefs = useApp((s) => s.setPrefs);
+  const userThemes = useApp((s) => s.userThemes);
   return (
-    <Card>
-      <SettingRow title={t("settings.theme")} desc={t("settings.themeDesc")}><Button onClick={() => go({ name: "themes" })}>{t("settings.openThemes")}</Button></SettingRow>
-      <SettingRow title={t("settings.animatedBackground")} desc={t("settings.animatedBackgroundDesc")}><Toggle label={t("settings.animatedBackground")} checked={prefs.animatedBackground} onChange={(v) => setPrefs({ animatedBackground: v })} /></SettingRow>
-      <SettingRow title={t("layout.sidebarPosition")}><Segmented label={t("layout.sidebarPosition")} value={prefs.sidebarPosition} onChange={(v) => setPrefs({ sidebarPosition: v })} options={[{ id: "left", label: t("layout.left") }, { id: "right", label: t("layout.right") }]} /></SettingRow>
-      <SettingRow title={t("settings.compactSidebar")}><Toggle label={t("settings.compactSidebar")} checked={prefs.sidebarCollapsed} onChange={(v) => setPrefs({ sidebarCollapsed: v })} /></SettingRow>
-      <SettingRow title={t("settings.dashboards")} desc={t("settings.dashboardsDesc")}><Button onClick={() => go({ name: "home" })}>{t("home.customize")}</Button></SettingRow>
-    </Card>
+    <>
+      <Card>
+        {LITE ? (
+          <SettingRow title={t("settings.theme")} desc={t("settings.themeDescLite")}>
+            <select className="select" aria-label={t("settings.theme")} value={prefs.themeId} onChange={(e) => setPrefs({ themeId: e.target.value })}>
+              {[...BUILTIN_THEMES, ...userThemes].map((th) => <option key={th.id} value={th.id}>{th.name}</option>)}
+            </select>
+          </SettingRow>
+        ) : (
+          <SettingRow title={t("settings.theme")} desc={t("settings.themeDesc")}><Button onClick={() => go({ name: "themes" })}>{t("settings.openThemes")}</Button></SettingRow>
+        )}
+        {!LITE && <SettingRow title={t("settings.animatedBackground")} desc={t("settings.animatedBackgroundDesc")}><Toggle label={t("settings.animatedBackground")} checked={prefs.animatedBackground} onChange={(v) => setPrefs({ animatedBackground: v })} /></SettingRow>}
+        <SettingRow title={t("layout.sidebarPosition")}><Segmented label={t("layout.sidebarPosition")} value={prefs.sidebarPosition} onChange={(v) => setPrefs({ sidebarPosition: v })} options={[{ id: "left", label: t("layout.left") }, { id: "right", label: t("layout.right") }]} /></SettingRow>
+        <SettingRow title={t("settings.compactSidebar")}><Toggle label={t("settings.compactSidebar")} checked={prefs.sidebarCollapsed} onChange={(v) => setPrefs({ sidebarCollapsed: v })} /></SettingRow>
+        {!LITE && <SettingRow title={t("settings.dashboards")} desc={t("settings.dashboardsDesc")}><Button onClick={() => go({ name: "home" })}>{t("home.customize")}</Button></SettingRow>}
+      </Card>
+      {!LITE && <EffectsSettings />}
+    </>
   );
 }
 
@@ -215,7 +230,7 @@ function AccessibilitySection() {
     <Card>
       <SettingRow title={t("settings.reducedMotion")} desc={t("settings.reducedMotionDesc")}><Toggle label={t("settings.reducedMotion")} checked={prefs.reducedMotion} onChange={(v) => setPrefs({ reducedMotion: v })} /></SettingRow>
       <SettingRow title={t("layout.density")} desc={t("settings.densityDesc")}><Segmented label={t("layout.density")} value={prefs.density ?? "theme"} onChange={(v) => setPrefs({ density: v === "theme" ? null : (v as "compact") })} options={[{ id: "theme", label: t("layout.fromTheme") }, { id: "compact", label: t("themes.density.compact") }, { id: "comfortable", label: t("themes.density.comfortable") }, { id: "spacious", label: t("themes.density.spacious") }]} /></SettingRow>
-      <SettingRow title={t("settings.fontSize")} desc={t("settings.fontSizeDesc")}><Button onClick={() => go({ name: "themes", edit: prefs.themeId })}>{t("settings.openThemeEditor")}</Button></SettingRow>
+      {!LITE && <SettingRow title={t("settings.fontSize")} desc={t("settings.fontSizeDesc")}><Button onClick={() => go({ name: "themes", edit: prefs.themeId })}>{t("settings.openThemeEditor")}</Button></SettingRow>}
       <div className="small muted">{t("settings.a11yNote")}</div>
     </Card>
   );

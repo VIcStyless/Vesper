@@ -406,3 +406,38 @@ table.table td { padding: 8px 10px; border-bottom: 1px solid color-mix(in srgb, 
 .credit-card .avatar { width: 84px; height: 84px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--primary) 60%, transparent); box-shadow: 0 10px 30px -10px var(--primary); object-fit: cover; background: var(--surface-solid); }
 .about-hero { display: flex; gap: 20px; align-items: center; }
 .about-hero img.logo { width: 84px; height: 84px; border-radius: 22px; }
+
+/* ------------------------------------------------------------------ effects (full edition only) */
+.fx-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Spotlight: a soft light that follows the cursor across cards. */
+.fx-spotlight .card { position: relative; }
+.fx-spotlight .card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--primary) 11%, transparent), transparent 65%);
+  transition: opacity var(--dur) var(--ease);
+}
+.fx-spotlight .card:hover::after { opacity: 1; }
+.fx-spotlight .card.hover:hover { box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent), 0 10px 30px -14px var(--primary); }
+/* Ripple on button presses. */
+.fx-ripple .btn { position: relative; overflow: hidden; isolation: isolate; }
+.fx-ripple-dot {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; transform: scale(0); opacity: 0.35;
+  background: radial-gradient(circle, color-mix(in srgb, currentColor 55%, transparent) 0%, transparent 70%);
+  animation: fx-ripple calc(600ms / max(var(--speed), 0.01)) var(--ease) forwards;
+}
+@keyframes fx-ripple { to { transform: scale(1); opacity: 0; } }
+/* Glow: a light sweep across the hero Play button and a glowing icon on the active page. */
+.fx-glow .btn.play.hero:not(.running) { position: relative; overflow: hidden; }
+.fx-glow .btn.play.hero:not(.running)::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 55%; pointer-events: none;
+  background: linear-gradient(110deg, transparent, rgba(255,255,255,0.3), transparent);
+  transform: translateX(-120%);
+}
+/* Only on hover: a looping animation would keep the page repainting while idle. */
+.fx-glow .btn.play.hero:not(.running):hover::before { animation: fx-sheen 0.9s var(--ease); }
+@keyframes fx-sheen { from { transform: translateX(-120%); } to { transform: translateX(280%); } }
+.fx-glow .nav-item.active svg { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--primary) 70%, transparent)); }
+
+/* ------------------------------------------------------------------ Vesper Lite */
+[data-glass="false"] *, [data-glass="false"] *::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+[data-edition="lite"] .page { animation: none; }

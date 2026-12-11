@@ -9,6 +9,7 @@ import type { Instance, JavaInstall, Loader, PerfProfile } from "../../lib/types
 import { Button, Card, Field, Toggle, SettingRow, Callout, IconButton } from "../../components/ui";
 import { LoaderPicker, useVersions } from "../../components/Dialogs";
 import { INSTANCE_ICONS, InstanceIcon } from "../../components/InstanceIcon";
+import { LITE } from "../../lib/edition";
 
 export default function InstSettings({ inst }: { inst: Instance }) {
   const t = useT();
@@ -126,7 +127,7 @@ export default function InstSettings({ inst }: { inst: Instance }) {
       </Card>
 
       <Card>
-        <div className="card-title"><Cpu size={17} /><h3>{t("instSettings.performance")}</h3><Button size="sm" variant="ghost" onClick={() => go({ name: "performance", instance: inst.id })}>{t("instSettings.assistant")}</Button></div>
+        <div className="card-title"><Cpu size={17} /><h3>{t("instSettings.performance")}</h3>{!LITE && <Button size="sm" variant="ghost" onClick={() => go({ name: "performance", instance: inst.id })}>{t("instSettings.assistant")}</Button>}</div>
         <div className="grid auto-sm">
           <button className={`card pad hover ${d.performanceProfile === null ? "" : ""}`} style={{ textAlign: "left", outline: d.performanceProfile === null ? "2px solid var(--primary)" : undefined }} onClick={() => setD({ ...d, performanceProfile: null })}>
             <strong>{t("instSettings.noProfile")}</strong><div className="small muted">{t("instSettings.noProfileDesc")}</div>

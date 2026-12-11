@@ -50,6 +50,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm build:lite
       - run: cargo test --workspace --exclude vesper
       - run: pnpm tauri build ${{ matrix.args }}
 

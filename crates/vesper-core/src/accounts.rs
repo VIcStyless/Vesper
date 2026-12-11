@@ -33,7 +33,12 @@ pub struct Account {
     pub last_used: Option<i64>,
     pub active: bool,
     pub access_expires_at: i64,
+    /// "msa" for Microsoft accounts, "offline" for offline profiles.
+    pub kind: String,
 }
+
+pub const KIND_MSA: &str = "msa";
+pub const KIND_OFFLINE: &str = "offline";
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -329,10 +334,70 @@ fn row(r: &rusqlite::Row) -> rusqlite::Result<Account> {
         last_used: r.get(6)?,
         active: r.get::<_, i64>(7)? != 0,
         access_expires_at: r.get(8)?,
+        kind: r.get(9)?,
     })
 }
 
-const COLS: &str = "uuid,name,skin_url,cape_url,owns_game,added_at,last_used,active,access_expires_at";
+const COLS: &str = "uuid,name,skin_url,cape_url,owns_game,added_at,last_used,active,access_expires_at,kind";
+
+// ---------------------------------------------------------------- offline profiles
+//
+// Offline profiles play without contacting Minecraft services (LAN, single player, servers in
+// offline mode). They are not a way around buying the game: Vesper only creates or launches one
+// while a Microsoft account that owns Minecraft: Java Edition is signed in, the same rule other
+// established launchers apply.
+
+/// True when a signed-in Microsoft account has a Java Edition profile (verified ownership).
+pub fn has_licensed_account(core: &Core) -> Result<bool> {
+    Ok(core.db.with(|c| {
+        c.query_row("SELECT EXISTS(SELECT 1 FROM accounts WHERE kind='msa' AND owns_game=1)", [], |r| r.get::<_, i64>(0))
+    })? != 0)
+}
+
+fn require_license(core: &Core) -> Result<()> {
+    if has_licensed_account(core)? {
+        return Ok(());
+    }
+    Err(Error::Auth(
+        "offline profiles unlock after you sign in with a Microsoft account that owns Minecraft: Java Edition".into(),
+    ))
+}
+
+/// Validate a player name the way the game does: 3-16 letters, digits or underscores.
+pub fn valid_player_name(name: &str) -> bool {
+    (3..=16).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+/// The UUID the game itself gives an offline player: Java's `UUID.nameUUIDFromBytes("OfflinePlayer:" + name)`.
+pub fn offline_uuid(name: &str) -> String {
+    use md5::{Digest, Md5};
+    let mut b: [u8; 16] = Md5::digest(format!("OfflinePlayer:{name}").as_bytes()).into();
+    b[6] = (b[6] & 0x0f) | 0x30; // version 3
+    b[8] = (b[8] & 0x3f) | 0x80; // IETF variant
+    uuid::Uuid::from_bytes(b).simple().to_string()
+}
+
+/// Create (or re-select) an offline profile and make it the active account.
+pub fn add_offline(core: &Core, name: &str) -> Result<Account> {
+    let name = name.trim();
+    if !valid_player_name(name) {
+        return Err(Error::Invalid("player names use 3 to 16 letters, numbers or underscores".into()));
+    }
+    require_license(core)?;
+    let uuid = offline_uuid(name);
+    let t = now();
+    core.db.with_tx(|tx| {
+        tx.execute("UPDATE accounts SET active=0", [])?;
+        tx.execute(
+            "INSERT INTO accounts(uuid,name,skin_url,cape_url,owns_game,added_at,last_used,active,access_expires_at,kind)
+             VALUES(?1,?2,NULL,NULL,0,?3,NULL,1,0,'offline')
+             ON CONFLICT(uuid) DO UPDATE SET active=1",
+            rusqlite::params![uuid, name, t],
+        )
+    })?;
+    core.sink.emit(Event::AccountsChanged);
+    get(core, &uuid)
+}
 
 pub fn list(core: &Core) -> Result<Vec<Account>> {
     core.db.with(|c| {
@@ -375,6 +440,12 @@ pub fn remove(core: &Core, uuid: &str) -> Result<()> {
 
 /// Refresh tokens for an account using its stored refresh token.
 pub async fn refresh(core: &Core, uuid: &str) -> Result<Account> {
+    let acc = get(core, uuid)?;
+    if acc.kind == KIND_OFFLINE {
+        // Nothing to refresh; report whether it can still be used.
+        require_license(core)?;
+        return Ok(acc);
+    }
     let cid = client_id(core)?;
     let rt = core
         .secrets
@@ -408,6 +479,12 @@ pub async fn launch_auth(core: &Core) -> Result<(LaunchAuth, bool)> {
         .into_iter()
         .find(|a| a.active)
         .ok_or_else(|| Error::Auth("sign in with a Microsoft account to play".into()))?;
+    if acc.kind == KIND_OFFLINE {
+        require_license(core)?;
+        core.db.with(|c| c.execute("UPDATE accounts SET last_used=?1 WHERE uuid=?2", rusqlite::params![now(), acc.uuid]))?;
+        let auth = LaunchAuth { name: acc.name.clone(), uuid: acc.uuid.clone(), access_token: "0".into(), xuid: String::new(), user_type: "legacy".into() };
+        return Ok((auth, true));
+    }
     let acc = if acc.access_expires_at - now() < 300 { refresh(core, &acc.uuid).await? } else { acc };
     let token = core
         .secrets
@@ -459,7 +536,20 @@ pub async fn diagnostics(core: &Core) -> Vec<AuthCheck> {
         });
     }
     if let Ok(accs) = list(core) {
+        let licensed = has_licensed_account(core).unwrap_or(false);
         for a in accs {
+            if a.kind == KIND_OFFLINE {
+                out.push(AuthCheck {
+                    name: format!("Offline profile {}", a.name),
+                    ok: licensed,
+                    detail: if licensed {
+                        "ready: single player, LAN and offline-mode servers".into()
+                    } else {
+                        "locked until a Microsoft account that owns the game is signed in".into()
+                    },
+                });
+                continue;
+            }
             let has_rt = core.secrets.get(&format!("msa-refresh:{}", a.uuid)).ok().flatten().is_some();
             let left = a.access_expires_at - now();
             out.push(AuthCheck {
@@ -476,4 +566,51 @@ pub async fn diagnostics(core: &Core) -> Vec<AuthCheck> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+
+    #[test]
+    fn offline_uuid_matches_the_game() {
+        // The game's own offline UUID for "Notch" (UUID.nameUUIDFromBytes("OfflinePlayer:Notch")).
+        assert_eq!(offline_uuid("Notch"), "b50ad385829d3141a2167e7d7539ba7f");
+    }
+
+    #[test]
+    fn player_names() {
+        assert!(valid_player_name("Steve_123"));
+        assert!(!valid_player_name("ab"));
+        assert!(!valid_player_name("seventeen_chars_x"));
+        assert!(!valid_player_name("bad name"));
+        assert!(!valid_player_name("ñandú"));
+    }
+
+    #[test]
+    fn offline_profiles_need_a_licensed_microsoft_account() {
+        let t = tempfile::tempdir().unwrap();
+        let core = Core::new(crate::paths::Paths::at(t.path()), Arc::new(crate::events::NullSink)).unwrap();
+        assert!(add_offline(&core, "Builder").is_err());
+        // A Microsoft account without the game (demo) does not unlock them either.
+        core.db
+            .with(|c| c.execute("INSERT INTO accounts(uuid,name,owns_game,added_at,active,access_expires_at) VALUES('demo-x','Player',0,0,1,0)", []))
+            .unwrap();
+        assert!(add_offline(&core, "Builder").is_err());
+        core.db
+            .with(|c| c.execute("INSERT INTO accounts(uuid,name,owns_game,added_at,active,access_expires_at) VALUES('abc','Owner',1,0,0,0)", []))
+            .unwrap();
+        let a = add_offline(&core, "Builder").unwrap();
+        assert_eq!(a.kind, KIND_OFFLINE);
+        assert!(a.active && !a.owns_game);
+        assert_eq!(list(&core).unwrap().iter().filter(|a| a.active).count(), 1);
+        // Adding the same name again re-selects it instead of duplicating it.
+        add_offline(&core, "Builder").unwrap();
+        assert_eq!(list(&core).unwrap().len(), 3);
+        // Signing the owner out locks the profile again.
+        core.db.with(|c| c.execute("DELETE FROM accounts WHERE uuid='abc'", [])).unwrap();
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        assert!(rt.block_on(launch_auth(&core)).is_err());
+    }
 }

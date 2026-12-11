@@ -28,6 +28,8 @@ pub struct AppInfo {
     installer: Option<&'static str>,
     /// Why it can't update itself, if it can't.
     self_update_blocked: Option<&'static str>,
+    /// "full" or "lite".
+    edition: &'static str,
 }
 
 #[tauri::command]
@@ -46,6 +48,7 @@ fn app_info(app: tauri::AppHandle, core: S) -> R<AppInfo> {
         platform_os: core.platform.os.into(),
         installer,
         self_update_blocked,
+        edition: if crate::is_lite(&app) { "lite" } else { "full" },
     })
 }
 
@@ -540,6 +543,11 @@ fn account_set_active(core: S, uuid: String) -> R<()> {
 #[tauri::command]
 fn account_remove(core: S, uuid: String) -> R<()> {
     accounts::remove(&core, &uuid)
+}
+
+#[tauri::command]
+fn account_add_offline(core: S, name: String) -> R<accounts::Account> {
+    accounts::add_offline(&core, &name)
 }
 
 #[tauri::command]
@@ -1080,7 +1088,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         analyze_instance, modpack_install, modpack_update, modpack_export, studio_get, studio_save, studio_release, studio_compare, studio_publish,
         snapshot_create, snapshot_list, snapshot_delete, snapshot_diff, snapshot_restore,
         java_detect, java_install, java_remove, java_probe, java_compat, java_requirement, perf_profiles, perf_assess, system_info, system_metrics,
-        accounts_list, account_login_begin, account_login_complete, account_login_cancel, account_set_active, account_remove, account_refresh, auth_diagnostics,
+        accounts_list, account_login_begin, account_login_complete, account_login_cancel, account_set_active, account_remove, account_refresh, account_add_offline, auth_diagnostics,
         downloads, download_cancel, download_retry, downloads_clear,
         crashes, crash_get, crash_delete, crash_markdown, crash_compare, crash_analyze_text, crash_export,
         worlds_list, world_rename, world_duplicate, world_delete, world_backup, world_backups, world_restore, world_export, world_import, world_transfer,

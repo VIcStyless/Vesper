@@ -30,7 +30,7 @@ public/community     Bundled theme gallery index
 | `loaders` | Fabric/Quilt meta APIs; Forge/NeoForge official installers (`--installClient`) and legacy `versionInfo` profiles |
 | `instance` | Instance model and lifecycle, import (Vesper/Prism/MultiMC + delegates), export, compare, playtime stats |
 | `game` | Launch pipeline (auth → install → Java → natives → command), process supervision, log capture (log4j XML → text), token redaction, sessions, crash hooks |
-| `accounts` | Device-code OAuth, Xbox Live, XSTS (with XErr explanations), Minecraft login, entitlements + profile, refresh, diagnostics |
+| `accounts` | Device-code OAuth, Xbox Live, XSTS (with XErr explanations), Minecraft login, entitlements + profile, refresh, diagnostics; offline profiles (the game's offline UUID, usable only while a licensed Microsoft account is signed in) |
 | `modrinth`, `curseforge`, `content` | API clients and the unified layer: search, projects, versions, install plans with dependency resolution, updates, rollback, content index, profiles, collections |
 | `modmeta`, `analyzer` | Jar metadata (Fabric/Quilt/Forge/NeoForge/mcmod.info, nested jars) with a cache; conflict analysis with Fabric/Maven range matching |
 | `modpack` | `.mrpack` import/export (host allow-list), safe updates that preserve user edits, Modpack Studio releases, diff and Modrinth publishing |
@@ -67,9 +67,13 @@ logs/                Launcher logs (daily rotation)
 - `vesperext://` serves files of **enabled** extensions only, with a restrictive CSP (`connect-src 'none'`).
 - The asset protocol is scoped at runtime to the themes and instances folders (wallpapers and screenshots).
 - `--page=<name>`, `--instance=<id>` and `--launch=<id>` support deep links and desktop shortcuts; a single-instance guard forwards them to an already running window.
+- **Editions.** `tauri.lite.conf.json` builds **Vesper Lite**: another product name, binary (`vesper-lite`), identifier (`dev.vesper.lite`) and update feed (`latest-lite.json`). Its frontend is built with `vite --mode lite`, which sets the compile-time constant `__LITE__`. That leaves out the heavier pages, the particle and effect code, the customizable dashboard and animated backgrounds (`src/lib/edition.ts`), and turns off glass blur. The shell recognises Lite by its identifier and skips automations. Both editions use the same data folder.
+- `datalock.rs` — an OS file lock on `<data>/.vesper.lock` so that Vesper and Vesper Lite never run on the same data at once. The single-instance plugin covers a second copy of the same edition. The lock is released before an update relaunch, and a starting copy waits up to 6 s for it.
 - `updater.rs` — one-click self-update through `tauri-plugin-updater`: it works out how this copy was installed (AppImage, deb, rpm, NSIS, MSI, macOS app) and refuses anything else, so a development or package-manager build is never overwritten; downloads with progress on `vesper://app-update`; waits for games and downloads to finish; restarts through the normal exit path. The webview gets no updater permissions: it can only call these two commands. Release flow and key handling: [RELEASING.md](RELEASING.md).
 
 ## Frontend (`src`)
+
+- `fx/` — background particles (`particles.ts`: one 2D canvas, about 30 fps, count tied to window area and capped, idle when there's nothing to draw; paused while hidden, unfocused or a game runs) and pointer effects (`Effects.tsx`: spotlight, ripple and Play burst, each a single delegated listener). Loaded as a separate chunk, and not part of Vesper Lite.
 
 - `store/app.ts` (zustand) holds app data and reacts to backend events; `store/nav.ts` is a tiny typed router; `store/prefs.ts` sanitizes persisted UI preferences.
 - `theme/` — zod schema (color literals only), 12 built-ins, and an engine that maps tokens to CSS variables.

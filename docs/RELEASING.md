@@ -18,8 +18,8 @@ The `CHANGELOG.md` section becomes the top of the release page and is what the l
 ## What the workflow does
 
 1. **prepare** checks that the tag matches the version in all three manifests and that `CHANGELOG.md` has a section for it, then creates a **draft** release (or reuses the draft when re-run).
-2. **build** (Linux, Windows, macOS universal) builds the installers with `--config src-tauri/tauri.release.conf.json`, which turns on `createUpdaterArtifacts`, and signs the updater packages with the key from the `release` environment. Everything is uploaded to the draft.
-3. **publish** downloads every updater package and its `.sig`, verifies each one against the public key in `src-tauri/tauri.conf.json` and the release version ([`scripts/release/publish.mjs`](../scripts/release/publish.mjs)), writes `latest.json` and makes the release public.
+2. **build** (Linux, Windows, macOS universal) × (Vesper, Vesper Lite) builds the installers with `--config src-tauri/tauri.release.conf.json`, which turns on `createUpdaterArtifacts`; Lite jobs add `--config src-tauri/tauri.lite.conf.json`. Each job signs its updater packages with the key from the `release` environment. Everything is uploaded to the draft.
+3. **publish** downloads every updater package and its `.sig`, verifies each one against the public key in `src-tauri/tauri.conf.json` and the release version ([`scripts/release/publish.mjs`](../scripts/release/publish.mjs)), writes `latest.json` (Vesper) and `latest-lite.json` (Vesper Lite) and makes the release public. A release missing any package of either edition is not published.
 
 If anything fails, the release stays a draft and nobody (including the updater) sees it. Fix the cause and use **Re-run failed jobs**; the publish step can be re-run on its own.
 
@@ -36,7 +36,7 @@ One entry per updater target, as the Tauri updater looks them up (`{os}-{arch}-{
 | `windows-x86_64-msi` | `Vesper_<v>_x64_en-US.msi` |
 | `darwin-x86_64`, `darwin-aarch64` (+ `-app`) | `Vesper_<v>_universal.app.tar.gz` |
 
-The app checks `https://github.com/VIcStyless/Vesper/releases/latest/download/latest.json`; GitHub only resolves `latest` to published releases.
+Vesper checks `https://github.com/VIcStyless/Vesper/releases/latest/download/latest.json` and Vesper Lite checks `latest-lite.json` next to it (Lite files are named `Vesper.Lite_…`), so neither edition can install the other; GitHub only resolves `latest` to published releases.
 
 ## How each installation updates
 

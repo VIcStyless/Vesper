@@ -8,6 +8,7 @@ import { api, errorMessage } from "../../lib/ipc";
 import type { Instance, ContentVersion, SizeReport } from "../../lib/types";
 import { bytes, duration, relativeTime, dateTime } from "../../lib/format";
 import { Button, Card, Confirm, Modal, Field, Callout, Badge } from "../../components/ui";
+import { LITE } from "../../lib/edition";
 
 export default function Overview({ inst, onTab }: { inst: Instance; onTab: (t: string) => void }) {
   const t = useT();
@@ -51,7 +52,7 @@ export default function Overview({ inst, onTab }: { inst: Instance; onTab: (t: s
             <Button icon={<Wrench size={15} />} loading={busy === "install"} onClick={() => run("install", () => api.installInstance(inst.id, false), t("instance.installed"))}>{t("instance.install")}</Button>
             <Button icon={<Copy size={15} />} onClick={() => setDup(true)}>{t("instance.duplicate")}</Button>
             <Button icon={<FileArchive size={15} />} onClick={() => setExporting(true)}>{t("instance.export")}</Button>
-            <Button icon={<PackageOpen size={15} />} onClick={() => go({ name: "studio", instance: inst.id })}>{t("instance.openStudio")}</Button>
+            {!LITE && <Button icon={<PackageOpen size={15} />} onClick={() => go({ name: "studio", instance: inst.id })}>{t("instance.openStudio")}</Button>}
             <Button icon={<MonitorUp size={15} />} loading={busy === "shortcut"} onClick={() => run("shortcut", () => api.shortcutCreate(inst.id), t("instance.shortcutCreated"))}>{t("instance.shortcut")}</Button>
             <Button variant="danger" icon={<Trash2 size={15} />} onClick={() => setConfirmDelete(true)}>{t("common.delete")}</Button>
           </div>

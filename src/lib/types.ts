@@ -27,7 +27,7 @@ export interface AppInfo {
   version: string; dataDir: string; os: string; arch: string; schemaVersion: number; secretBackend: string;
   curseforgeEnabled: boolean; modrinthTokenSet: boolean; msaConfigured: boolean; platformOs: string;
   /** How this copy was installed (appimage, deb, rpm, nsis, msi, app), when it can update itself. */
-  installer: string | null; selfUpdateBlocked: SelfUpdateBlock | null;
+  installer: string | null; selfUpdateBlocked: SelfUpdateBlock | null; edition: "full" | "lite";
 }
 export interface ManifestVersion { id: string; type: string; url: string; time: string; releaseTime: string }
 export interface VersionManifest { latest: { release: string; snapshot: string }; versions: ManifestVersion[] }
@@ -115,7 +115,7 @@ export interface Metrics {
   disks: { mount: string; total: number; available: number; fs: string }[];
 }
 
-export interface Account { uuid: string; name: string; skinUrl: string | null; capeUrl: string | null; ownsGame: boolean; addedAt: number; lastUsed: number | null; active: boolean; accessExpiresAt: number }
+export interface Account { uuid: string; name: string; skinUrl: string | null; capeUrl: string | null; ownsGame: boolean; addedAt: number; lastUsed: number | null; active: boolean; accessExpiresAt: number; kind: "msa" | "offline" }
 export interface DeviceCodeInfo { flowId: string; userCode: string; verificationUri: string; expiresIn: number; message: string }
 export interface AuthCheck { name: string; ok: boolean; detail: string }
 

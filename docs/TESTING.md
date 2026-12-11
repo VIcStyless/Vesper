@@ -1,16 +1,18 @@
 # Test results
 
-Environment: CachyOS Linux (kernel 7.3), Intel i5-7300HQ, 16 GB RAM, Wayland session (app via XWayland for screenshots), Rust 1.100, Node 26. Date: 2026-12-10 (updater: 2026-12-11).
+Environment: CachyOS Linux (kernel 7.3), Intel i5-7300HQ, 16 GB RAM, Wayland session (app via XWayland for screenshots), Rust 1.100, Node 26. Date: 2026-12-10 (updater, Lite, offline profiles and effects: 2026-12-11).
 
 ## Automated tests
 
 | Suite | Command | Result |
 |---|---|---|
-| Core unit tests | `cargo test -p vesper-core` | **55 passed** |
-| Frontend and release-tooling tests | `pnpm test` | **21 passed** |
+| Core unit tests | `cargo test -p vesper-core` | **58 passed** |
+| Desktop shell tests | `cargo test -p vesper` | **1 passed** (data-folder lock) |
+| Frontend and release-tooling tests | `pnpm test` | **25 passed** |
+| Vesper Lite frontend build | `pnpm build:lite` | builds; particle and effects code absent from the bundle |
 | Type checking | `pnpm typecheck` | clean |
 
-What the unit tests cover: path-traversal rejection, safe names, zip round-trip and zip-slip; DB migrations, KV, backup and recovery from a corrupt file; download manager (cached-file skip, unreachable host → failed + retryable); Maven coordinates, OS/arch/feature rules, inheritance merging and library/native resolution (modern and legacy classifier natives); argument substitution; Java version parsing and selection; NeoForge→Minecraft version mapping; loader compatibility; Fabric/Quilt/Forge/NeoForge metadata parsing (raw newlines, `${file.jarVersion}`, `mandatory` vs `type`); version comparison and Fabric/Maven range matching; analyzer (duplicates, missing deps satisfied by Fabric API modules, wrong loader, known conflicts); snapshot diffing and exclusions; crash signatures (OOM, class-version → Java mapping, Fabric/Forge missing dependencies, mixin suspect via mixin config, graphics, native crash with AMD driver frame, low-confidence fallback); level.dat NBT read/rename round-trip; SLP VarInts, address parsing, offline ping; performance memory recommendations; automation templates validation and launch-action restriction; text component flattening; release-first version picking; log4j XML → text; argument splitting; extension install/enable/resolve/storage/remove, rejection of unknown permissions, executables and traversal; release tooling (minisign verification of real `tauri signer` output, including tampered files, altered trusted comments, other keys and other versions; changelog extraction; latest.json generation and its completeness checks); release-notes trimming and the AppImage relaunch environment; i18n coverage (every key used in the UI, every dynamic family, Spanish ⇄ English parity, placeholder consistency, pluralization); theme validation (all 12 built-ins valid, CSS-injection payloads rejected); UI-preference sanitization.
+What the unit tests cover: path-traversal rejection, safe names, zip round-trip and zip-slip; DB migrations, KV, backup and recovery from a corrupt file; download manager (cached-file skip, unreachable host → failed + retryable); Maven coordinates, OS/arch/feature rules, inheritance merging and library/native resolution (modern and legacy classifier natives); argument substitution; Java version parsing and selection; NeoForge→Minecraft version mapping; loader compatibility; Fabric/Quilt/Forge/NeoForge metadata parsing (raw newlines, `${file.jarVersion}`, `mandatory` vs `type`); version comparison and Fabric/Maven range matching; analyzer (duplicates, missing deps satisfied by Fabric API modules, wrong loader, known conflicts); snapshot diffing and exclusions; crash signatures (OOM, class-version → Java mapping, Fabric/Forge missing dependencies, mixin suspect via mixin config, graphics, native crash with AMD driver frame, low-confidence fallback); level.dat NBT read/rename round-trip; SLP VarInts, address parsing, offline ping; performance memory recommendations; automation templates validation and launch-action restriction; text component flattening; release-first version picking; log4j XML → text; argument splitting; extension install/enable/resolve/storage/remove, rejection of unknown permissions, executables and traversal; release tooling (minisign verification of real `tauri signer` output, including tampered files, altered trusted comments, other keys and other versions; changelog extraction; latest.json generation and its completeness checks); release-notes trimming and the AppImage relaunch environment; offline profiles (the game's own offline UUID, player-name rules, locked without a licensed Microsoft account, re-selecting instead of duplicating, launch refused once the owner signs out); particle style per theme and particle budget; separate update manifests for Vesper and Vesper Lite; i18n coverage (every key used in the UI, every dynamic family, Spanish ⇄ English parity, placeholder consistency, pluralization); theme validation (all 12 built-ins valid, CSS-injection payloads rejected); UI-preference sanitization.
 
 ## End-to-end checks against live services (CLI, isolated `VESPER_HOME`)
 
@@ -69,9 +71,37 @@ Bugs found this way and fixed:
 - After an AppImage update, the new copy inherited the old mount's environment and an open handle on it, which kept the old version mounted until Vesper closed. Vesper now relaunches the AppImage itself, without those variables and with inherited descriptors closed.
 - **Try again** stayed after a fresh check had found a different update; the “new version available” notification stayed unread after the update was installed.
 
+## Vesper Lite, offline profiles and effects (2026-12-11)
+
+Release builds of both editions were run on the test data folder (`VESPER_HOME`).
+
+| Check | Result |
+|---|---|
+| Offline profile with a 1.8.9 instance | Game started as the offline player: `--username Builder_42 --uuid 0733fcd5… --accessToken 0 --userType legacy`; log: `Setting user: Builder_42` |
+| Offline profile with a 1.21.1 Fabric instance | Game started; log: `Setting user: Builder_42` |
+| Accounts page without a licensed account | Offline section locked, with the explanation |
+| Accounts page with a licensed account | *Add offline profile* enabled; dialog opens and validates the name |
+| Vesper Lite | Starts as "Vesper Lite"; sidebar shows only Home, Library, Discover, Downloads, Diagnostics, Java, Accounts, Settings; fixed home layout |
+| Opening Lite while Vesper runs | Lite shows "Vesper is already open and using the same instances and settings…", then exits; once Vesper closes, Lite starts normally |
+| Particles | Stars (Midnight), embers (Nether) and petals (Sakura) seen on screen |
+
+Idle cost, measured over 10 s after startup, with the GPU renderer on this machine's Wayland session (i5-7300HQ):
+
+| Configuration | Memory (PSS, all processes) | CPU (share of one core) |
+|---|---|---|
+| Vesper, effects off | 366 MB | 2.5 % |
+| Vesper, effects on, no particles | 368 MB | 2.6 % |
+| Vesper, particles (stars, snow or embers) + effects, window focused | 373 MB | 13 % |
+| Vesper Lite | 314 MB | 0 % |
+
+Particles stop completely when the window is unfocused or hidden, and while a game runs. The first measurements found the looping shine on the Play buttons costing about 12% of a core on its own, so it now plays only on hover. They also found that the glass blur was being computed for themes whose surfaces are opaque, so it is now skipped there. With WebKit's software renderer (forced for the X11 screenshots), particles cost a full core, so machines with 4 cores or fewer start with them off.
+
+Not checked by hand: typing a name into the offline-profile dialog (key presses can't be injected into the window on this Wayland session). The same call is covered by the unit tests, and the profile used above was created with the same rules.
+
 ## Not verified
 
-- **Microsoft sign-in end-to-end** — needs an approved Azure client ID; therefore launching *from the UI* (which requires an account) was not exercised. The launch pipeline itself was verified through the generated command lines above.
+- **Vesper Lite installers and its update feed** — the Lite packages and `latest-lite.json` are first produced by the next release run.
+- **Microsoft sign-in end-to-end** — needs an approved Azure client ID (steps in [MICROSOFT_LOGIN.md](MICROSOFT_LOGIN.md)); therefore launching *from the UI* (which requires an account) was not exercised. The launch pipeline itself was verified through the generated command lines above.
 - **Windows and macOS** — not run; CI builds them. Their update installers (NSIS/MSI in passive mode, app-bundle swap) come from the official Tauri updater and were not exercised here.
 - **`.deb`/`.rpm` self-update** — installs through `pkexec`, which needs the user's password; not exercised.
 - **CurseForge** (needs API key), **Modrinth publishing** (needs token), quick-play into servers, pre-1.6 versions (virtual/legacy asset layouts are implemented but untested).

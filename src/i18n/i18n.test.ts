@@ -27,6 +27,7 @@ const DYNAMIC: Record<string, string[]> = {
   "discover.sort": ["relevance", "downloads", "follows", "newest", "updated"],
   "downloads.filter": ["all", "active", "completed", "failed", "cancelled"],
   "downloads.state": ["queued", "running", "completed", "failed", "cancelled"],
+  "fx.style": ["stars", "fireflies", "snow", "embers", "petals", "bubbles", "pixels"],
   instance: ["includeWorlds", "includeScreenshots", "includeLogs"],
   "library.groupBy": ["none", "group", "loader", "version"],
   "library.sort": ["lastPlayed", "name", "playtime", "created"],

@@ -3,6 +3,7 @@ import { useApp } from "./store/app";
 import { useNav, type Route } from "./store/nav";
 import { useT } from "./i18n";
 import { Background, NotificationsDrawer, Sidebar, ThemeApplier, TitleBar, Toasts } from "./components/Shell";
+import { routeAvailable } from "./lib/edition";
 import { CommandPalette } from "./components/CommandPalette";
 import { CreateInstanceDialog, LoginDialog } from "./components/Dialogs";
 import { Spinner, Callout } from "./components/ui";
@@ -10,26 +11,31 @@ import { useShortcuts } from "./lib/shortcuts";
 import { errorMessage } from "./lib/ipc";
 import { Onboarding } from "./pages/Onboarding";
 
+/** Pages left out of Vesper Lite; never rendered because navigation refuses their routes. */
+const Unavailable = (_: Record<string, unknown>) => null;
+// Particles and pointer effects load separately, and not at all in Vesper Lite.
+const Effects = __LITE__ ? null : lazy(() => import("./fx/Effects").then((m) => ({ default: () => <><m.Particles /><m.EffectsApplier /></> })));
 const Home = lazy(() => import("./pages/Home"));
 const LibraryPage = lazy(() => import("./pages/Library"));
 const InstancePage = lazy(() => import("./pages/Instance"));
 const Discover = lazy(() => import("./pages/Discover"));
 const Project = lazy(() => import("./pages/Project"));
-const Servers = lazy(() => import("./pages/Servers"));
+const Servers = __LITE__ ? Unavailable : lazy(() => import("./pages/Servers"));
 const Downloads = lazy(() => import("./pages/Downloads"));
 const Diagnostics = lazy(() => import("./pages/Diagnostics"));
-const Performance = lazy(() => import("./pages/Performance"));
+const Performance = __LITE__ ? Unavailable : lazy(() => import("./pages/Performance"));
 const JavaPage = lazy(() => import("./pages/Java"));
-const Automation = lazy(() => import("./pages/Automation"));
-const Studio = lazy(() => import("./pages/Studio"));
-const Tools = lazy(() => import("./pages/Tools"));
-const Community = lazy(() => import("./pages/Community"));
-const Themes = lazy(() => import("./pages/Themes"));
-const Extensions = lazy(() => import("./pages/Extensions"));
+const Automation = __LITE__ ? Unavailable : lazy(() => import("./pages/Automation"));
+const Studio = __LITE__ ? Unavailable : lazy(() => import("./pages/Studio"));
+const Tools = __LITE__ ? Unavailable : lazy(() => import("./pages/Tools"));
+const Community = __LITE__ ? Unavailable : lazy(() => import("./pages/Community"));
+const Themes = __LITE__ ? Unavailable : lazy(() => import("./pages/Themes"));
+const Extensions = __LITE__ ? Unavailable : lazy(() => import("./pages/Extensions"));
 const Accounts = lazy(() => import("./pages/Accounts"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
 
 function renderRoute(r: Route) {
+  if (!routeAvailable(r.name)) return <Home />;
   switch (r.name) {
     case "home": return <Home />;
     case "library": return <LibraryPage />;
@@ -106,6 +112,7 @@ export function App() {
     <>
       <ThemeApplier />
       <Background />
+      {Effects && <Suspense fallback={null}><Effects /></Suspense>}
       <div className="app">
         <TitleBar />
         <div className={`app-body ${prefs.sidebarPosition === "right" ? "sidebar-right" : ""}`}>

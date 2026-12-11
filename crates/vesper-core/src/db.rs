@@ -99,6 +99,10 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE TABLE mod_meta_cache (sha1 TEXT PRIMARY KEY, json TEXT NOT NULL);
     "#,
+    // v2: offline profiles next to Microsoft accounts.
+    r#"
+    ALTER TABLE accounts ADD COLUMN kind TEXT NOT NULL DEFAULT 'msa';
+    "#,
 ];
 
 pub struct Db {

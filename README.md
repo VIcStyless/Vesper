@@ -59,7 +59,7 @@ Save the full state of an instance, compare snapshots, **recover a single delete
 <td valign="top">
 
 ### 🎨 Make it yours
-**12 built-in themes**, a live theme editor (every color, font, radius, blur, animated and image backgrounds — even a screenshot as wallpaper), a drag-and-drop dashboard, keyboard shortcuts and a **command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
+**12 built-in themes**, a live theme editor (every color, font, radius, blur, animated and image backgrounds — even a screenshot as wallpaper), **background particles and effects** that match each theme, a drag-and-drop dashboard, keyboard shortcuts and a **command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>).
 
 </td>
 <td valign="top">
@@ -140,10 +140,14 @@ Get the latest version from the **[website](https://vicstyless.github.io/Vesper/
 | **macOS** (Intel & Apple Silicon) | `.dmg` | Unsigned: the first time, right-click the app → **Open**. |
 | **Linux** | `.AppImage`, `.deb`, `.rpm` | AppImage: `chmod +x Vesper_*.AppImage` and run. Tested on CachyOS/Arch. |
 
+**Two editions.** **Vesper** is the full launcher. **Vesper Lite** (files named `Vesper.Lite_…`) is for older or low-end PCs: only the essentials (instances, mods and modpacks, downloads, crash help, Java, accounts), with no particles, blur or extra tools and lower memory use. Both share the same instances, so you can switch whenever you like.
+
 **Updates are one click.** When a new version is out, Vesper shows an **Update** button (title bar, *Settings → About* and the dashboard). It downloads the package for your system, checks its signature against the key built into the app, installs it and restarts. Nothing is installed without you pressing the button, and updates wait until Minecraft is closed. *(Vesper 0.1.0 predates the updater: download 0.2.0 or later once by hand.)*
 
 > [!IMPORTANT]
-> **Early preview.** Microsoft only lets approved applications sign in to Minecraft, and Vesper's application is still awaiting approval. Until then you can install versions, mods and modpacks, manage worlds and servers and use every tool, but **signing in to play needs an approved application ID** (developers can set their own in *Settings → Accounts*). Details in [docs/BUILDING.md](docs/BUILDING.md).
+> **Early preview.** Microsoft only lets approved applications sign in to Minecraft, and Vesper's application ID isn't approved yet. Until then you can install versions, mods and modpacks, manage worlds and servers and use every tool, but **signing in to play needs an approved application ID** (developers can set their own in *Settings → Accounts*). Setup steps: [docs/MICROSOFT_LOGIN.md](docs/MICROSOFT_LOGIN.md).
+>
+> **Premium, demo and offline:** a Microsoft account that owns Java Edition plays everything; one without the game plays the official demo; **offline profiles** (single player and LAN under any name) unlock once a premium account is signed in. Vesper never offers cracked play.
 
 ## 🛠️ Build from source
 

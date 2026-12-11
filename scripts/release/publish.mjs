@@ -5,7 +5,7 @@
 // incomplete or that the updater would reject.
 // Usage: GH_TOKEN=... node scripts/release/publish.mjs <owner/repo> <release-id> [--dry-run]
 import { readFileSync } from "node:fs";
-import { buildManifest, changelogSection, isUpdaterFile, verifyMinisign } from "./lib.mjs";
+import { buildManifest, changelogSection, EDITIONS, isUpdaterFile, verifyMinisign } from "./lib.mjs";
 
 const [repo, releaseId, flag] = process.argv.slice(2);
 const dryRun = flag === "--dry-run";
@@ -36,9 +36,14 @@ const signatures = {};
 for (const a of assets.filter((a) => a.name.endsWith(".sig"))) signatures[a.name] = (await download(a)).toString("utf8").trim();
 
 const notes = changelogSection(readFileSync("CHANGELOG.md", "utf8"), version) ?? "";
-const { manifest, problems } = buildManifest({
-  version, notes, pubDate: new Date().toISOString(), repo, tag, assets: assets.map((a) => a.name), signatures,
-});
+const pubDate = new Date().toISOString();
+const problems = [];
+const manifests = {};
+for (const [edition, file] of Object.entries(EDITIONS)) {
+  const built = buildManifest({ version, notes, pubDate, repo, tag, assets: assets.map((a) => a.name), signatures, edition });
+  manifests[file] = built.manifest;
+  problems.push(...built.problems);
+}
 
 const pubkey = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).plugins.updater.pubkey;
 for (const a of assets.filter((a) => isUpdaterFile(a.name) && signatures[`${a.name}.sig`])) {
@@ -48,14 +53,16 @@ for (const a of assets.filter((a) => isUpdaterFile(a.name) && signatures[`${a.na
 }
 if (problems.length) fail(`not publishing ${tag}:\n${problems.join("\n")}`);
 
-const json = JSON.stringify(manifest, null, 2);
 if (dryRun) {
-  console.log(json);
+  console.log(JSON.stringify(manifests, null, 2));
   process.exit(0);
 }
-for (const old of assets.filter((a) => a.name === "latest.json")) await gh(`repos/${repo}/releases/assets/${old.id}`, { method: "DELETE" });
-await gh(`https://uploads.github.com/repos/${repo}/releases/${releaseId}/assets?name=latest.json`, {
-  method: "POST", headers: { "Content-Type": "application/json" }, body: json,
-});
+for (const [file, manifest] of Object.entries(manifests)) {
+  for (const old of assets.filter((a) => a.name === file)) await gh(`repos/${repo}/releases/assets/${old.id}`, { method: "DELETE" });
+  await gh(`https://uploads.github.com/repos/${repo}/releases/${releaseId}/assets?name=${file}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(manifest, null, 2),
+  });
+  console.log(`${file}: updates for ${Object.keys(manifest.platforms).join(", ")}`);
+}
 await gh(`repos/${repo}/releases/${releaseId}`, { method: "PATCH", body: JSON.stringify({ draft: false, make_latest: "true" }) });
-console.log(`published ${tag} with updates for ${Object.keys(manifest.platforms).join(", ")}`);
+console.log(`published ${tag}`);

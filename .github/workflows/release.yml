@@ -58,14 +58,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
+        platform:
           - os: ubuntu-22.04
             args: ""
           - os: windows-latest
             args: ""
           - os: macos-15-intel
             args: "--target universal-apple-darwin"
-    runs-on: ${{ matrix.os }}
+        # Vesper and Vesper Lite (tauri.lite.conf.json) ship in the same release.
+        edition: [full, lite]
+    name: build (${{ matrix.platform.os }}, ${{ matrix.edition }})
+    runs-on: ${{ matrix.platform.os }}
     steps:
       - uses: actions/checkout@v7
 
@@ -79,6 +82,8 @@ jobs:
         with:
           targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.edition }}
 
       - uses: pnpm/action-setup@v6
         with:
@@ -101,7 +106,7 @@ jobs:
           # latest.json is written by the publish job once every platform is in.
           uploadUpdaterJson: false
           retryAttempts: 1
-          args: ${{ matrix.args }} --config src-tauri/tauri.release.conf.json
+          args: ${{ matrix.platform.args }} --config src-tauri/tauri.release.conf.json ${{ matrix.edition == 'lite' && '--config src-tauri/tauri.lite.conf.json' || '' }}
 
   publish:
     needs: [prepare, build]
