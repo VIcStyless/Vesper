@@ -39,6 +39,8 @@ Desde la **[página web](https://vicstyless.github.io/Vesper/)** o la **[página
 
 **Dos ediciones.** **Vesper** es el launcher completo. **Vesper Lite** (archivos `Vesper.Lite_…`) es para PCs antiguos o de gama baja: solo lo esencial (instancias, mods y modpacks, descargas, ayuda con cierres inesperados, Java y cuentas), sin partículas, desenfoque ni herramientas extra y con menos memoria. Las dos comparten las mismas instancias, así que puedes cambiar cuando quieras.
 
+**En tu móvil:** [Vesper para Android](https://github.com/VIcStyless/Vesper-Android/releases/latest) ejecuta Minecraft: Java Edition en Android con el motor Amethyst; [Vesper para iPhone y iPad](https://github.com/VIcStyless/Vesper-iOS) está en camino.
+
 **Las actualizaciones son de un clic.** Cuando sale una versión nueva, Vesper muestra un botón **Actualizar** (barra de título, *Ajustes → Acerca de* y el panel de inicio). Descarga el paquete de tu sistema, comprueba su firma con la clave incluida en la app, lo instala y se reinicia. Nada se instala sin que pulses el botón, y la actualización espera a que cierres Minecraft. *(Vesper 0.1.0 es anterior al actualizador: descarga la 0.2.0 o posterior a mano una vez.)*
 
 > [!IMPORTANT]

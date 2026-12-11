@@ -80,6 +80,9 @@
         <article class="card"><div class="ic">📦</div><h3 data-i18n="f7.t">Modpack Studio</h3><p data-i18n="f7.d">Turn an instance into a modpack, build versioned releases, compare them and publish to Modrinth.</p></article>
         <article class="card"><div class="ic">🌍</div><h3 data-i18n="f8.t">Worlds &amp; servers</h3><p data-i18n="f8.d">Back up and move worlds between instances, track your servers' status and jump straight into a game.</p></article>
         <article class="card"><div class="ic">↪️</div><h3 data-i18n="f9.t">Bring your instances</h3><p data-i18n="f9.d">Import from Prism Launcher, MultiMC, the official launcher, CurseForge, .mrpack and zip exports.</p></article>
+        <article class="card"><div class="ic">✨</div><h3 data-i18n="f10.t">Particles &amp; effects</h3><p data-i18n="f10.d">Stars, embers, snow, petals and more drift behind the launcher, matched to each theme. They pause while you play.</p></article>
+        <article class="card"><div class="ic">🪶</div><h3 data-i18n="f11.t">Vesper Lite</h3><p data-i18n="f11.d">A lighter edition for older PCs: only the essentials, no effects, less memory. It shares your instances with Vesper.</p></article>
+        <article class="card"><div class="ic">👤</div><h3 data-i18n="f12.t">Premium &amp; offline</h3><p data-i18n="f12.d">Sign in with Microsoft to play online. Owners can also add offline profiles for single player and LAN under any name.</p></article>
       </div>
     </section>
 
@@ -93,6 +96,7 @@
           <button role="tab" aria-selected="false" data-shot="theme-sakura">Sakura</button>
           <button role="tab" aria-selected="false" data-shot="theme-cyberpunk">Cyberpunk</button>
           <button role="tab" aria-selected="false" data-shot="theme-ocean">Ocean</button>
+          <button role="tab" aria-selected="false" data-shot="theme-nether">Nether</button>
         </div>
       </div>
       <div class="window tilt"><img id="theme-shot" src="assets/screens/dashboard.webp" alt="Vesper with the Midnight theme" width="1320" height="840" loading="lazy"></div>
@@ -107,6 +111,9 @@
         <figure><img src="assets/screens/themes.webp" alt="Themes" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.themes">Themes</figcaption></figure>
         <figure><img src="assets/screens/worlds.webp" alt="Worlds" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.worlds">Worlds</figcaption></figure>
         <figure><img src="assets/screens/spanish.webp" alt="Spanish interface" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.spanish">English &amp; Español</figcaption></figure>
+        <figure><img src="assets/screens/accounts.webp" alt="Accounts: premium and offline" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.accounts">Premium &amp; offline profiles</figcaption></figure>
+        <figure><img src="assets/screens/lite.webp" alt="Vesper Lite" loading="lazy" width="1180" height="760"><figcaption data-i18n="shots.lite">Vesper Lite</figcaption></figure>
+        <figure><img src="assets/screens/credits.webp" alt="About and credits" loading="lazy" width="1320" height="840"><figcaption data-i18n="shots.credits">About &amp; credits</figcaption></figure>
       </div>
     </section>
 
@@ -140,6 +147,20 @@
         </article>
       </div>
       <p class="center"><a class="link" id="all-releases" href="https://github.com/VIcStyless/Vesper/releases" data-i18n="dl.all">All releases &amp; release notes →</a></p>
+      <h3 class="mobile-title" data-i18n="dl.mobileTitle">On your phone</h3>
+      <p class="sub" data-i18n="dl.mobileSub">Vesper for Android and iOS is based on Amethyst, the community project that runs Minecraft: Java Edition on phones and tablets.</p>
+      <div class="platforms mobile">
+        <article class="platform" data-os="android">
+          <h3>Android</h3><p class="muted" data-i18n="dl.androidReq">Android 7+ (8+ and 4 GB RAM recommended)</p>
+          <div class="assets"><a class="asset primary" href="https://github.com/VIcStyless/Vesper-Android/releases/latest/download/Vesper-Android-arm64.apk"><span data-i18n="dl.androidGet">Download (most phones)</span><small>arm64</small></a><a class="asset" href="https://github.com/VIcStyless/Vesper-Android/releases/latest"><span data-i18n="dl.androidAll">Other devices</span></a></div>
+          <p class="hint" data-i18n="dl.androidHint">Allow installing from your browser when Android asks.</p>
+        </article>
+        <article class="platform" data-os="ios">
+          <h3>iPhone &amp; iPad</h3><p class="muted" data-i18n="dl.iosReq">iOS 14–18 · sideloaded · needs JIT</p>
+          <div class="assets"><a class="asset placeholder" href="https://github.com/VIcStyless/Vesper-iOS"><span data-i18n="dl.iosGet">Coming soon</span></a></div>
+          <p class="hint" data-i18n="dl.iosHint">Not on the App Store: install it with SideStore, AltStore or TrollStore. iOS 26 and later can't run it yet.</p>
+        </article>
+      </div>
     </section>
 
     <section class="section" id="faq">

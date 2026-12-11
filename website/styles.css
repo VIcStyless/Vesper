@@ -218,3 +218,6 @@ h1 { font-size: clamp(42px, 6vw, 78px); font-weight: 850; margin: 22px 0 18px; l
 .edition-switch button { font: inherit; font-size: 15px; font-weight: 650; padding: 8px 18px; border: 0; border-radius: 99px; cursor: pointer; color: var(--muted); background: transparent; transition: all .2s; }
 .edition-switch button[aria-checked="true"] { color: #fff; background: rgba(124, 92, 255, 0.3); box-shadow: inset 0 0 0 1px rgba(124, 92, 255, 0.7); }
 .edition-desc { color: var(--muted); margin: 10px auto 0; max-width: 620px; }
+.mobile-title { font-size: 28px; font-weight: 800; text-align: center; margin-top: 56px; }
+.platforms.mobile { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; margin-left: auto; margin-right: auto; }
+@media (max-width: 720px) { .platforms.mobile { grid-template-columns: 1fr; } }

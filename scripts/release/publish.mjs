@@ -3,12 +3,15 @@
 // against the public key compiled into the app and against its version; only then is
 // latest.json written and the release made public, so users never see a release that is
 // incomplete or that the updater would reject.
-// Usage: GH_TOKEN=... node scripts/release/publish.mjs <owner/repo> <release-id> [--dry-run]
+// Usage: GH_TOKEN=... node scripts/release/publish.mjs <owner/repo> <release-id> [--dry-run] [--skip-platform=darwin]
+// --skip-platform publishes without that platform's packages (when its build couldn't run);
+// everything that is present is still verified.
 import { readFileSync } from "node:fs";
 import { buildManifest, changelogSection, EDITIONS, isUpdaterFile, verifyMinisign } from "./lib.mjs";
 
-const [repo, releaseId, flag] = process.argv.slice(2);
-const dryRun = flag === "--dry-run";
+const [repo, releaseId, ...flags] = process.argv.slice(2);
+const dryRun = flags.includes("--dry-run");
+const skipped = flags.filter((f) => f.startsWith("--skip-platform=")).map((f) => f.slice("--skip-platform=".length));
 const token = process.env.GH_TOKEN;
 const fail = (msg) => {
   console.error(`::error::${msg.replaceAll("\n", "%0A")}`);
@@ -42,7 +45,7 @@ const manifests = {};
 for (const [edition, file] of Object.entries(EDITIONS)) {
   const built = buildManifest({ version, notes, pubDate, repo, tag, assets: assets.map((a) => a.name), signatures, edition });
   manifests[file] = built.manifest;
-  problems.push(...built.problems);
+  problems.push(...built.problems.filter((p) => !skipped.some((s) => p.startsWith(`no package for ${s}-`))));
 }
 
 const pubkey = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).plugins.updater.pubkey;

@@ -142,6 +142,8 @@ Get the latest version from the **[website](https://vicstyless.github.io/Vesper/
 
 **Two editions.** **Vesper** is the full launcher. **Vesper Lite** (files named `Vesper.Lite_…`) is for older or low-end PCs: only the essentials (instances, mods and modpacks, downloads, crash help, Java, accounts), with no particles, blur or extra tools and lower memory use. Both share the same instances, so you can switch whenever you like.
 
+**On your phone:** [Vesper for Android](https://github.com/VIcStyless/Vesper-Android/releases/latest) runs Minecraft: Java Edition on Android with the Amethyst engine; [Vesper for iPhone & iPad](https://github.com/VIcStyless/Vesper-iOS) is on the way.
+
 **Updates are one click.** When a new version is out, Vesper shows an **Update** button (title bar, *Settings → About* and the dashboard). It downloads the package for your system, checks its signature against the key built into the app, installs it and restarts. Nothing is installed without you pressing the button, and updates wait until Minecraft is closed. *(Vesper 0.1.0 predates the updater: download 0.2.0 or later once by hand.)*
 
 > [!IMPORTANT]

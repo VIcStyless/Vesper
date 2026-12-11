@@ -41,6 +41,13 @@
     "q7": "¿Cómo funcionan las actualizaciones?", "a7": "Cuando sale una versión nueva, Vesper muestra un botón Actualizar. Con un clic descarga el paquete de tu sistema, comprueba su firma con la clave incluida en la app, lo instala y reinicia Vesper. Nada se instala sin tu clic, y espera a que cierres Minecraft. Vesper 0.1.0 es anterior al actualizador, así que desde esa versión hay que descargar una vez.",
     "q8": "¿Qué es Vesper Lite?", "a8": "Una edición más ligera para PCs antiguos o de gama baja. Mantiene lo necesario para jugar (instancias, versiones y cargadores de mods, mods y modpacks, descargas, ayuda con cierres inesperados, Java y cuentas) y deja fuera las partículas, los efectos de cristal, el panel personalizable y las herramientas extra. Comparte las mismas instancias que Vesper (solo puede estar abierta una de las dos a la vez) y se actualiza igual.",
     "q9": "¿Puedo jugar sin una cuenta premium?", "a9": "Una cuenta de Microsoft sin Minecraft puede jugar la demo oficial. Los perfiles sin conexión (un jugador y LAN con cualquier nombre) se desbloquean cuando hay una cuenta de Microsoft con Minecraft: Java Edition. Vesper no ofrece jugar al juego completo en modo \"no premium\" o pirata.",
+    "f10.t": "Partículas y efectos", "f10.d": "Estrellas, brasas, nieve, pétalos y más flotan detrás del launcher, a juego con cada tema. Se pausan mientras juegas.",
+    "f11.t": "Vesper Lite", "f11.d": "Una edición más ligera para PCs antiguos: solo lo esencial, sin efectos y con menos memoria. Comparte tus instancias con Vesper.",
+    "f12.t": "Premium y sin conexión", "f12.d": "Inicia sesión con Microsoft para jugar en línea. Si tienes el juego, también puedes añadir perfiles sin conexión para un jugador y LAN con cualquier nombre.",
+    "shots.accounts": "Premium y perfiles sin conexión", "shots.lite": "Vesper Lite", "shots.credits": "Acerca de y créditos",
+    "dl.mobileTitle": "En tu móvil", "dl.mobileSub": "Vesper para Android e iOS se basa en Amethyst, el proyecto de la comunidad que ejecuta Minecraft: Java Edition en móviles y tabletas.",
+    "dl.androidReq": "Android 7+ (recomendado 8+ y 4 GB de RAM)", "dl.androidGet": "Descargar (la mayoría de móviles)", "dl.androidAll": "Otros dispositivos", "dl.androidHint": "Permite instalar desde tu navegador cuando Android lo pida.",
+    "dl.iosReq": "iOS 14–18 · instalación manual · necesita JIT", "dl.iosGet": "Muy pronto", "dl.iosHint": "No está en la App Store: instálalo con SideStore, AltStore o TrollStore. iOS 26 y posteriores aún no pueden ejecutarlo.",
     "q6": "¿Dónde se guardan mis datos?", "a6": "En tu carpeta de datos de usuario, separada de la app, así que actualizar o reinstalar nunca toca tus instancias. La base de datos se copia a diario.",
     "credits.title": "Hecho por VicStyles",
     "credits.bio": "Vesper está creado y diseñado por VicStyles, estudiante y desarrollador de España apasionado por Linux, los PCs y crear cosas. Sígueme:",
@@ -48,8 +55,8 @@
     "footer.legal": "Minecraft es una marca de Mojang Studios. Vesper no está afiliado ni respaldado por Mojang ni Microsoft.",
   };
   const DYN = {
-    en: { downloadFor: "Download for {os}", detected: "Your system", latest: "Latest version: {v} · released {d}", none: "The first release is being built — check back soon, or build from source on GitHub.", failed: "Couldn't reach GitHub. See all downloads on the releases page.", pending: "Coming soon", mobile: "Vesper is a desktop app for Windows, macOS and Linux.", exe: "Installer (.exe)", msi: "MSI package (.msi)", dmg: "Disk image (.dmg)", fullDesc: "The complete launcher: every tool, themes, particles and effects.", liteDesc: "For older or low-end PCs: only the essentials, no effects, lower memory use. Shares your instances with Vesper.", downloadLite: "Download Vesper Lite for {os}" },
-    es: { downloadFor: "Descargar para {os}", detected: "Tu sistema", latest: "Última versión: {v} · publicada el {d}", none: "La primera versión se está compilando. Vuelve pronto o compílala desde el código en GitHub.", failed: "No se pudo contactar con GitHub. Mira todas las descargas en la página de versiones.", pending: "Muy pronto", mobile: "Vesper es una app de escritorio para Windows, macOS y Linux.", exe: "Instalador (.exe)", msi: "Paquete MSI (.msi)", dmg: "Imagen de disco (.dmg)", fullDesc: "El launcher completo: todas las herramientas, temas, partículas y efectos.", liteDesc: "Para PCs antiguos o de gama baja: solo lo esencial, sin efectos y con menos memoria. Comparte tus instancias con Vesper.", downloadLite: "Descargar Vesper Lite para {os}" },
+    en: { downloadFor: "Download for {os}", detected: "Your system", latest: "Latest version: {v} · released {d}", none: "The first release is being built — check back soon, or build from source on GitHub.", failed: "Couldn't reach GitHub. See all downloads on the releases page.", pending: "Coming soon", mobile: "On a phone? Vesper for Android and iPhone is further down this page.", exe: "Installer (.exe)", msi: "MSI package (.msi)", dmg: "Disk image (.dmg)", fullDesc: "The complete launcher: every tool, themes, particles and effects.", liteDesc: "For older or low-end PCs: only the essentials, no effects, lower memory use. Shares your instances with Vesper.", downloadLite: "Download Vesper Lite for {os}" },
+    es: { downloadFor: "Descargar para {os}", detected: "Tu sistema", latest: "Última versión: {v} · publicada el {d}", none: "La primera versión se está compilando. Vuelve pronto o compílala desde el código en GitHub.", failed: "No se pudo contactar con GitHub. Mira todas las descargas en la página de versiones.", pending: "Muy pronto", mobile: "¿Desde el móvil? Vesper para Android e iPhone está más abajo en esta página.", exe: "Instalador (.exe)", msi: "Paquete MSI (.msi)", dmg: "Imagen de disco (.dmg)", fullDesc: "El launcher completo: todas las herramientas, temas, partículas y efectos.", liteDesc: "Para PCs antiguos o de gama baja: solo lo esencial, sin efectos y con menos memoria. Comparte tus instancias con Vesper.", downloadLite: "Descargar Vesper Lite para {os}" },
   };
 
   const $ = (s, el = document) => el.querySelector(s);
@@ -80,7 +87,7 @@
     $("#edition-desc").textContent = tt(edition === "lite" ? "liteDesc" : "fullDesc");
     if (os === "mobile") $("#hero-fine").textContent = tt("mobile");
     $$(".platform").forEach((p) => {
-      p.classList.toggle("detected", p.dataset.os === os);
+      p.classList.toggle("detected", p.dataset.os === os || (os === "mobile" && p.dataset.os === (/android/i.test(ua) ? "android" : "ios")));
       p.dataset.badge = tt("detected");
     });
     renderAssets();
