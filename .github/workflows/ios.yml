@@ -1,0 +1,50 @@
+# Builds Vesper for iPhone & iPad (the VIcStyless/Vesper-iOS code) on a GitHub-hosted Mac.
+# It runs here because macOS runners are assigned to this repository more reliably than to the
+# fork. Started by hand; the .ipa files are uploaded as a build artifact.
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Vesper-iOS branch, tag or commit to build"
+        default: "main"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: VIcStyless/Vesper-iOS
+          ref: ${{ inputs.ref }}
+          submodules: recursive
+
+      - name: Tools
+        run: |
+          brew install ldid lld coreutils make
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "8"
+
+      - name: Build
+        run: |
+          export SLIMMED=1
+          gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=2 BOOTJDK="$JAVA_HOME/bin"
+          gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=2 BOOTJDK="$JAVA_HOME/bin" TROLLSTORE_JIT_ENT=1
+          ls -la artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vesper-iOS
+          path: |
+            artifacts/*.ipa
+            artifacts/*.tipa
